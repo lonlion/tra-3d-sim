@@ -1,0 +1,56 @@
+name: probe-ods
+on:
+  push:
+    branches: [probe-ods]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch
+        run: |
+          mkdir -p probe
+          curl -sSL -m 60 -A "Mozilla/5.0" -o probe/list.html "https://ods.railway.gov.tw/tra-ods-web/ods/download/dataResource/railway_schedule/JSON/list" || echo "LIST FAIL"
+          ls -la probe; head -c 3000 probe/list.html || true
+          for d in 20270106 20270109 20270110 20261228; do
+            id=$(grep -oE "exceptionDataResource/[0-9a-f]{32}\"[^<]*<[^>]*>[^<]*" probe/list.html | head -0 || true)
+          done
+          python3 - <<'PY'
+          import re,subprocess
+          h=open('probe/list.html',encoding='utf-8',errors='replace').read()
+          print(len(h))
+          for d in ['20270106','20270109','20270110','20261228']:
+              i=h.find(d+'.json')
+              print(d, i, h[max(0,i-600):i+400] if i>=0 else '')
+              # find nearest link after/before
+              seg=h[max(0,i-1500):i+1500]
+              m=re.findall(r'(?:https?://ods\.railway\.gov\.tw)?/tra-ods-web/ods/download/dataResource/exceptionDataResource/[0-9a-f]{32}',seg)
+              print('links',m)
+          PY
+      - name: download
+        run: |
+          python3 - <<'PY'
+          import re,urllib.request,ssl
+          h=open('probe/list.html',encoding='utf-8',errors='replace').read()
+          rows=re.findall(r'<tr.*?</tr>',h,re.S)
+          for d in ['20270106','20270109','20270110','20261228']:
+              for r in rows:
+                  if d+'.json' in r:
+                      m=re.search(r'/tra-ods-web/ods/download/dataResource/exceptionDataResource/[0-9a-f]{32}',r)
+                      if m:
+                          u='https://ods.railway.gov.tw'+m.group(0)
+                          req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
+                          b=urllib.request.urlopen(req,timeout=120).read()
+                          open('probe/'+d+'.json','wb').write(b);print(d,len(b),b[:300])
+                      break
+          PY
+          ls -la probe
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add probe
+          git commit -m "probe data" || true
+          git push
