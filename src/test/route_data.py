@@ -26,7 +26,12 @@ CHECK="""()=>{
    const M=F.M(),rev=id.endsWith('~r'),line=L[id],ns=__nt();
    const P=s=>M.t2p(W3.tOf(s)),S=p=>W3.sOf(M.p2t(p)),km=x=>S(x*1000+__off());
    const st=F.STOPS();
-   check((rev?-1:1)*(F.realKm(st.at(-1).pos)-F.realKm(st[0].pos))>0,id,'里程方向');
+   // 跨線時會換算起點，成追線逆行更由 2.2 往 0。物理座標仍向前遞增。
+   const ends={north:[0,210.9],sea:[0,90.3],cheng:[2.2,0],south:[210.9,61.2],
+     southlink:[0,98.1],taitung:[150.9,43.1],suao:[3.3,43.1]}[id.split('~')[0]];
+   check(st.every((s,i)=>!i||s.pos>st[i-1].pos),id,'行駛座標');
+   check(Math.abs(F.realKm(st[0].pos)-ends[+rev])<1e-6&&
+     Math.abs(F.realKm(st.at(-1).pos)-ends[+!rev])<1e-6,id,'分線里程方向');
    const masked=line.tunnels.filter(([a,b])=>Math.min(km(a),km(b))>617900);
    let len=0;
    for(const [a,b,name] of line.tunnels){

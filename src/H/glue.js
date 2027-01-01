@@ -293,7 +293,10 @@ function legacyNorthS(M){
     return a[1]+(n-a[0])*(b[1]-a[1])/(b[0]-a[0]);
   };
 }
-function r3Sg15(s,ty){if(s.n==='板橋'&&CUR.banqiao)return CUR.banqiao[ty];if(CUR.id==='south'&&ty==='home'&&s.n==='高雄')return r3Map('S',STOPS).t2p(SGKH.home);if(!isTt(CUR.id)&&(!R3.D.code||R3.D.st.find(x=>x.n===s.n)?.type))return null;const k=/~r$/.test(CUR.id)?'N':'S';if(isSu(CUR.id)&&/^蘇澳/.test(s.n)){const v=SGB[k][ty][s.n];return v==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-R3.nS(v):v);}const S=(SG15[k][ty]||{})[s.n];return S==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-S-18.6:S);}
+function r3Sg15(s,ty){
+  const medium=ty==='dep'&&CUR.coastMedium?.find(q=>q.name===s.n);
+  if(medium)return medium.pos;
+  if(s.n==='板橋'&&CUR.banqiao)return CUR.banqiao[ty];if(CUR.id==='south'&&ty==='home'&&s.n==='高雄')return r3Map('S',STOPS).t2p(SGKH.home);if(!isTt(CUR.id)&&(!R3.D.code||R3.D.st.find(x=>x.n===s.n)?.type))return null;const k=/~r$/.test(CUR.id)?'N':'S';if(isSu(CUR.id)&&/^蘇澳/.test(s.n)){const v=SGB[k][ty][s.n];return v==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-R3.nS(v):v);}const S=(SG15[k][ty]||{})[s.n];return S==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-S-18.6:S);}
 // 西部幹線號誌：實際位置（在 3D 線形上的哪一點）維持原本的，不因站間里程改正而移動。先用原里程排，再換成同一個實際地點的新里程
 // 限速變化點：修站距之前在畫面上的實際位置（ref/lim0.json），站距改了也不能動到限速與 ATP
 function r3Lim0(A){const id=CUR.id;if(!/^south(~r)?$/.test(id)||!window.R3LIM0)return;const k=CUR.rev?'N':'S',NL=R3.D.NL,Q=window.R3LIM0[k],M=r3Map(k,STOPS);[['L',A[0]],['T',A[1]],['O',A[2]],['F',A[3]]].forEach(([q,L])=>{const R=Q[q].map(e=>[k==='S'?e[0]:NL-e[0],e[1]]);let j=0;for(let i=0;i<L.length;i++){const T=M.p2t(i*SEG);while(j<R.length-1&&R[j+1][0]<=T+.05)j++;if(T>=R[0][0]&&R[j][1])L[i]=R[j][1];}});}
@@ -311,6 +314,10 @@ function r3Line(id){if(R3.brW!=null&&window.W3&&W3.br&&!W3.fail)W3.br(R3.brW);R3
     if(s.n==='新左營')at(k==='S'?Math.min(a.q-2,c1+LOCO):Math.max(a.p+2,c1-LOCO),{t:'kehang',x,n:s.n});
     if(SGN.car.includes(s.n)&&s.n!=='高雄'){for(let c=1;c<=(s.n==='金崙'?13:12);c++){const T=k==='S'?c1-(c-.5)*CARP:c1+(c-.5)*CARP;if(T>a.p+1&&T<a.q-1)at(T,{t:'carno',c,x,n:s.n});}}}
   const cv_=[];for(const c of CUR.curves||[]){if(c[1]<0.05)continue;cv_.push({pos:OFF+c[0]*1000+70,tag:'S.C',R:c[2]},{pos:OFF+(c[0]+c[1])*1000+70,tag:'C.S',R:c[2]});}
+  for(const q of CUR.coastMedium||[]){
+    const head=items.find(o=>o.t==='sig'&&Math.abs(o.pos-q.pos)<.1);
+    if(head)head.medium=q;
+  }
   if(R3.D.code){for(let i=items.length-1;i>=0;i--)if(items[i].t!=='sig')items.splice(i,1);cv_.length=0;}
   if(isTt(id)){const S_=q=>k==='S'?M.p2t(q):R3.D.NL-M.p2t(q)-18.6;for(let i=items.length-1;i>=0;i--)if(/^(lim|whis|xsig)/.test(items[i].t)&&S_(items[i].pos)>350400)items.splice(i,1);cv_.length=0;}
   if(window.W3&&!W3.fail)W3.line({k,p2t:M.p2t,items,curves:cv_,

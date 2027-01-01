@@ -20,7 +20,7 @@ const setLine=(l,d)=>{
 function list(id){if(Lcache[id])return Lcache[id];const A=[];for(const r of TT){if(!r[5].split(';').some(q=>q.split(':')[0]===id))continue;const sv=SVC.find(x=>x.no===r[0])||ttGet(r[0]),st=sv&&svcStops(sv);if(!st)continue;const a=st[0],b=st[st.length-1];A.push({no:r[0],cat:r[1],tr:sv.train,lab:sv.label.replace(/（.*/,''),nt:(r[2].match(/（([^（）]*(?:行駛|停駛)[^（）]*)）/)||[])[1]||'',a,b,n:st.length-1,od:r[4]});}
   for(const sv of SVC)if(sv.seg[id]&&!A.some(x=>x.no===sv.no)){const st=svcStops(sv);if(st)A.push({no:sv.no,cat:sv.cat,tr:sv.train,lab:sv.label.replace(/（.*/,''),nt:'',a:st[0],b:st[st.length-1],n:st.length-1,od:sv.od});}
   return Lcache[id]=A.sort((x,y)=>x.a.dep%86400-y.a.dep%86400);}
-function lines(){$('nLines').innerHTML=Object.keys(STR).map(l=>{const L=LINES[l],S=L.sta,km=S[S.length-1][2]-S[0][2],a=S[0][0],b=S[S.length-1][0],on=d=>selLine.value===l&&(selDir.value||'f')===d;
+function lines(){$('nLines').innerHTML=Object.keys(STR).map(l=>{const L=LINES[l],S=L.sta,km=TRAKm.distance(S),a=S[0][0],b=S[S.length-1][0],on=d=>selLine.value===l&&(selDir.value||'f')===d;
     return '<article class="nL" style="--c:'+LC[l]+'"><div class="ph" style="background-image:'+im('l_'+l)+'"><b>'+NM(L)+'</b></div><ol class="nStr">'+STR[l].map(n=>'<li>'+n+'</li>').join('')+'</ol><p>'+km.toFixed(1)+' 公里・'+S.length+' 站</p><div class="nDir"><button type="button" data-l="'+l+'" data-d="f" aria-pressed="'+on('f')+'">往'+b+'<small>逆行　'+a+' → '+b+'</small></button><button type="button" data-l="'+l+'" data-d="r" aria-pressed="'+on('r')+'">往'+a+'<small>順行　'+b+' → '+a+'</small></button></div></article>';}).join('');}
 const T5=t=>fmtT(t).slice(0,5);
 function cars(){const C=$('nCars'),F=$('nFil');C.className=mode==='free'?'fr':'';

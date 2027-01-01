@@ -164,9 +164,13 @@ if os.environ.get('DBG'):h=h.replace('<head>','<head><link rel="icon" href="data
 # 時刻表：12/29 改點後（臺鐵開放資料 2027/1/6 平日、1/9 週六、1/10 週日；M/tt17.py 轉的）
 _i=h.index('const TT=[[');_j=h.index('\n',_i);h=h[:_i]+'const TT='+open((R3D+'/H/ref/tt.json'),encoding='utf8').read()+';'+h[_j:]
 h=h.replace('全車次時刻表（臺鐵 ODS 115/11 平日・週六・週日＋115/7/1 車輛運用表）','全車次時刻表（臺鐵開放資料 2026/12/29 改點後，平日・週六・週日＋115/7/1 車輛運用表）')
-# 里程顯示：站距改照 3D 之後，畫面上的里程還是照原本的車站里程換算
-_a="function realKm(pos){const k=(pos-OFF)/1000;";assert h.count(_a)==1
-h=h.replace(_a,_a+"if(CUR.k2){const Q=CUR.k2;let i=0;while(i<Q.length-2&&Q[i+1][0]<k)i++;const v=Q[i][1]+(k-Q[i][0])*(Q[i+1][1]-Q[i][1])/((Q[i+1][0]-Q[i][0])||1);return CUR.rev?CUR.k0+Q[Q.length-1][1]-v:CUR.k0+v;}")
+# 只替換顯示，沿線設施仍由原路線及兩股的實際弧長決定。
+D['mileage']=json.loads(Path(R3D,'H/ref/mileage.json').read_text())
+W=Path(R3D,'H/mileage.js').read_text()+'\n'+W
+h=r(h,'function realKm(pos){const k=(pos-OFF)/1000;', 'function realKm(pos){const k=(pos-OFF)/1000,q=TRAKm.locate(CUR.sta,k);if(q)return q.km;')
+h=r(h,"位置<b>K'+Math.floor(realKm(G.pos))+'+'+String(Math.floor(realKm(G.pos)%1*1000)).padStart(3,'0')", "營業里程<b>'+TRAKm.label(CUR.sta,(G.pos-OFF)/1000)")
+for z in ('','.st'):
+    h=r(h,f'(b{z}.km-a{z}.km).toFixed(1)',f'TRAKm.distance(CUR.sta,a{z}.i,b{z}.i).toFixed(1)')
 # 拐股限速：玩家（熟台鐵的人）回報是 45，不是 40
 for _k in('LIM','LIMT','LIMO','LIMF'):
     _a=_k+'[i]=Math.min('+_k+'[i],40)';assert h.count(_a)==1,_a;h=h.replace(_a,_k+'[i]=Math.min('+_k+'[i],45)')
@@ -299,7 +303,7 @@ h=r(h,"  G.grade=avgGrade(G.pos,T.len);","  G.grade=G.dep&&(G.shunt||depOn())?0:
 _n=h.index('G.neut=');_e=h.index(';',_n);h=h[:_n]+'G.neut=(G.dep&&(G.shunt||depOn()))?false:('+h[_n+7:_e]+')'+h[_e:]
 h=r(h,"  G.rainBase={clear:0,cloudy:0,rain:0.45,heavy:1}[G.wx];","  depInit(cfg,sched,tod,C);\n  G.rainBase={clear:0,cloudy:0,rain:0.45,heavy:1}[G.wx];")
 h=r(h,"let lim=G.shunt?(","let lim=G.dep&&(G.shunt?G.dep.o:depOn())?depLim():G.shunt?(")
-h=r(h,"if(!G.shunt){const sl=sigUpdate(h,kmh);","if(!G.shunt&&!depOn()){const sl=Math.min(sigUpdate(h,kmh),banqiaoApproach());")
+h=r(h,"if(!G.shunt){const sl=sigUpdate(h,kmh);","if(!G.shunt&&!depOn()){const sl=Math.min(sigUpdate(h,kmh),banqiaoApproach(),coastApproach());")
 h=r(h,"const B=G&&G.boot;if(!B||!G.shunt){el","const B=G&&G.boot;if(!B||!G.shunt||B.hide){el")
 h=r(h,"    if(G.v===0&&!G.doors){\n      if(Math.abs(dist)<=12)arrive(-dist);","    if(s.st.dep)depStep(s,dist);\n    if(G.v===0&&!G.doors&&!s.st.dep){\n      if(Math.abs(dist)<=12)arrive(-dist);")
 h=r(h,"&&!atStop&&!G.shunt){G.tmpT","&&!atStop&&!G.shunt&&!depOn()){G.tmpT")
@@ -409,6 +413,9 @@ h=r(h,"const td=G.clock-p.t,ad=Math.abs(td),pts=","if(G.cfg.svc){msg('通過 '+p
 h=r(h,"SIGP=[];const NORTH_=/^north/.test(base),BLKN={};","SIGP=[];const NORTH_=/^north/.test(base),BLKN={},SG0=r3Sg0(CUR.id);")
 h=r(h,"r3Sg15(s,'dep')??s.pos+45,hP=r3Sg15(s,'home')??s.pos-650;","r3Sg15(s,'dep')??(SG0?SG0.o2n(SG0.pos(k)+45):s.pos+45),hP=r3Sg15(s,'home')??(SG0?SG0.o2n(SG0.pos(k)-650):s.pos-650);")
 h=r(h,"for(let zz=OFF+800;zz<ROUTE_LEN-500;zz+=NORTH_?750:1500){if(nearSt(zz,zz,NORTH_?450:700)||singleAt(zz))continue;const Z9=","for(let zz=OFF+800;zz<(SG0?SG0.end:ROUTE_LEN)-500;zz+=NORTH_?750:1500){if(SG0?SG0.near(zz,700)||singleAt(SG0.o2n(zz)):nearSt(zz,zz,NORTH_?450:700)||singleAt(zz))continue;const Z9=SG0?SG0.o2n(zz):")
+# 談文外的站間閉塞機改為合流前的掩護機。SIGP 和模型都用移動後的位置。
+h=r(h,'const Z9=SG0?', 'let Z9=SG0?')
+h=r(h,'if(!Z9||/^(taitung|suao)/', "if(CUR.id==='sea')Z9=CUR.coastMedium.find(q=>q.name==='談文外'&&Math.abs(q.pos-Z9)<150)?.pos??Z9;if(!Z9||/^(taitung|suao)/")
 # ---- 5898／5899：兩輛 R100（背對背重聯）＋4 輛藍皮客車（使用者 2026-12-25 指定） ----
 for _n in('5898','5899'):
     i=h.index('["%s","對號"'%_n);j=h.index('"chukuang"',i);assert j-i<120;h=h[:j]+'"lanpi"'+h[j+10:]

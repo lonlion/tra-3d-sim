@@ -21,6 +21,8 @@ const sideClear=(()=>{
       }
       index(line);
     }
+    // 西部副線旁的號誌和電箱也要查同高度的鋼軌，不列入行車路徑。
+    for(const r of t.visibleRails||[])index(r.p.map(([x,z],i)=>[x,z,r.h[i]]),true);
     // 汐科往七堵時，左邊的第三股在圖磚 R 中，未必有列車取用的 R3SIDE。
     // 只索引同層的可見鋼軌，不寫入班表、行車進路或列車座標。
     if(t.s[0]>=672000&&t.s[0]<681600){

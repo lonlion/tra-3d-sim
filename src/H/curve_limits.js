@@ -13,6 +13,17 @@ const commonLimit=v=>[v,v,v,v];
 function routeLimits(seg,curveLims){
   const M=r3Map(CUR.rev?'N':'S',STOPS);
   banqiaoSection(M,seg);
+  // 海風號逆行 21:17.6、42:48、1:06:05 三處實體雙黃。按合流處分開對應，
+  // 位置依模擬聯鎖停點後方約 5 m 推定，車尾通過雙線收束點才解除。
+  CUR.coastMedium=[];
+  if(CUR.id==='sea'){
+    for(const [name,s] of [['談文外',797901],['白沙屯',818749],['日南',841466]]){
+      const merge=R3.D.single.find(([a])=>a>s&&a<s+120)[0];
+      const pos=M.t2p(s),end=M.t2p(merge);
+      CUR.coastMedium.push({name,s,pos,end});
+      applyBand(pos,end,commonLimit(60),seg);
+    }
+  }
   const east=isTt(CUR.id),branch=isSu(CUR.id);
   const shared=R3.D.code==='M'||R3.D.code==='C';
   const atS=s=>M.t2p(CUR.rev?r3TN(s):s);

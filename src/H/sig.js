@@ -7,7 +7,7 @@ const glow=(x,y,z,col,sc)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({m
 const OBS=[...window.R3DATA.observed.signals,['保安','dep',151745,-2.7,'dw'],['中洲','dep',155552,-2.5,'dw'],['路竹','dep',161382,-2.5,'dw'],['岡山','dep',169292,-3.1,'dw'],['橋頭','dep',172848,-1.7,'dw'],['楠梓','dep',177150,-2.6,'mid'],['新左營','dep',182120,-2.4,'mid'],['山里','home',357330,-3.3,'hi4'],['鹿野','home',363650,-3.2,'hi4'],['瑞源','home',369062,-3.2,'hi4'],['關山','home',379205,-3.2,'hi4'],['海端','home',385700,2.95,'hi4'],['池上','home',391430,-3.2,'hi4'],['富里','dep',398800,-2.9,'hi4'],['東里','home',410365,-3.2,'hi4'],['東里','dep',410945,-2,'dw'],['玉里','home',416826,-3.2,'hi4'],['玉里','dep',417655,-2.9,'hi4'],['瑞穗','home',436918,-3.2,'hi4'],['光復','dep',457659,-1.95,'dw'],['萬榮','dep',463332,-2.6,'mid'],['鳳林','dep',468265,-2.6,'mid'],['南平','dep',472440,-2.8,'mid'],['壽豐','home',482806,-2.8,'hi4'],['壽豐','dep',483568,-2.5,'mid'],['志學','dep',488393,-2.9,'mid'],['吉安','dep',497135,-2.6,'dw'],['花蓮','home',499632,-2.8,'mid'],['花蓮','dep',500694,-3.1,'dw'],['北埔','home',504650,-3,'mid'],['景美','dep',511760,-2.6,'dw'],['和仁','home',531372,2.9,'hi4'],['冬山','home',584843,-3.4,'mid'],['羅東','home',589470,-3,'mid'],['羅東','dep',590413,-3,'mid'],['中里','home',591770,-2.4,'dw'],['宜蘭','home',598478,-2.4,'dw'],['宜蘭','dep',599303,-3,'mid'],['四城','home',602372,-3,'mid'],['四城','dep',602813,-3,'mid'],['礁溪','home',606905,-3.4,'mid'],['礁溪','dep',607674,-3,'mid'],['頭城','dep',613858,-2.2,'dw']],OBLK=175250;
 // 預告機：[里程 s,橫距 o,高,對象種類]
 const PRE=[[175147,-3.4,4]];
-function own(){const e=[];for(const i of H.items)if(i.t=='sig'){let T=H.p2t(i.pos),ty=i.k=='home'?'hi4':'mid',o=i.so??null;const n=H.name?H.name(i.st):null;if(i.k=='dep'){const q=H.plat(i.st);if(q)T=Math.max(T,q[1]+9)}if(st.k=='S'){const b=OBS.find(b=>b[0]==n&&b[1]==i.k);if(b){T=b[2];o=b[3];ty=b[4]}}e.push({s:T,t:{home:'進站',dep:'出發',blk:'閉塞'}[i.k],kind:i.k,gs:i.st,own:1,ty,o,n,pre:[]})}
+function own(){const e=[];for(const i of H.items)if(i.t=='sig'){let T=H.p2t(i.pos),ty=i.k=='home'?'hi4':'mid',o=i.so??null;const n=H.name?H.name(i.st):null;if(i.k=='dep'){const q=H.plat(i.st);if(q)T=Math.max(T,q[1]+9)}if(st.k=='S'){const b=OBS.find(b=>b[0]==n&&b[1]==i.k);if(b){T=b[2];o=b[3];ty=b[4]}}e.push({s:T,t:{home:'進站',dep:'出發',blk:'閉塞'}[i.k],kind:i.k,gs:i.st,own:1,ty:i.medium?'dw':ty,o,n,medium:i.medium,pre:[]})}
  if(st.k=='S'){let m=1e9,b=null;for(const q of e)if(q.kind=='blk'&&Math.abs(q.s-OBLK)<m){m=Math.abs(q.s-OBLK);b=q}if(b&&m<900)b.s=OBLK}
  e.sort((a,b)=>a.s-b.s);mkSig();for(const k of['S','N'])for(const q of SIG[k]){q.kind={進站:'home',出發:'dep',閉塞:'blk'}[q.t];q.ty=q.kind=='home'?'hi4':'mid'}SIG[st.k]=e;
  // 多良前後對向的閉塞號誌也放在影片看到的位置
@@ -45,14 +45,23 @@ function signals(t){const seenP=new Set;for(const k of['S','N'])for(const s of S
    else{const c=(ty=='hi4'?4.05:2.55)+up_,hh=n===4?1.62:1.3,g=hh*.8/n;if(!shared){cylz('col',x+q.dx*.13,z+q.dz*.13,up_?H_+c-1.1:b,H_+c+hh*.42,.075,.06,dk,8);if(!ug&&!up_)box('conc',x+q.dx*.13,b-.1,z+q.dz*.13,.55,.34,.55,y,[.42,.41,.39],2)}const m=plane(FCE(n,1),.64,hh,x,H_+c,z,y);m.castShadow=false;box('col',x+q.dx*.05,H_+c-hh*.4,z+q.dz*.05,.36,hh*.8,.09,y,dk);for(let i=0;i<n;i++)P.push([x-q.dx*.1,H_+c+hh*.4-g*(i+.5),z-q.dz*.1]);
     if(ty=='hi4'){for(const e of[-.17,.17])bar('steel',[x+q.dx*.36+q.nx*e,b+.4,z+q.dz*.36+q.nz*e],[x+q.dx*.36+q.nx*e,H_+c+.75,z+q.dz*.36+q.nz*e],.028,[.45,.47,.48]);for(let l=0;l<13;l++)bar('steel',[x+q.dx*.36+q.nx*.17,b+.6+l*.33,z+q.dz*.36+q.nz*.17],[x+q.dx*.36-q.nx*.17,b+.6+l*.33,z+q.dz*.36-q.nz*.17],.02,[.45,.47,.48]);box('col',x-q.dx*.02,H_+c-hh*.5-.62,z-q.dz*.02,.2,.55,.02,y,[.75,.75,.73])}}return[P,n]};
   if(k=='S'&&Math.abs(S-417655)<1.5){const[P]=mk(o+1.05,'dw');s.dwl=glow(...P[1],0x20ff9a,.55)}   // 玉里：高柱旁邊的矮號誌（使用者截圖）
-  [s.P,s.n4]=mk(o,north&&s.kind==='blk'?(OB_.low.includes(Math.round(S))?'dw':'mid'):ty);s.lamp=glow(...s.P[0],0x20ff9a,.8);if(s.n4==4){s.lamp2=glow(...s.P[3],0xffb020,.8);s.lamp2.visible=false}
-  if(ty==='medium4')for(const lens of [s.lamp,s.lamp2]){
+  [s.P,s.n4]=mk(o,north&&s.kind==='blk'?(OB_.low.includes(Math.round(S))?'dw':'mid'):ty);s.lamp=glow(...s.P[0],0x20ff9a,.8);if(s.n4==4||s.medium){s.lamp2=glow(...s.P.at(-1),0xffb020,.8);s.lamp2.visible=false}
+  if(ty==='medium4'||s.medium)for(const lens of [s.lamp,s.lamp2]){
     lens.material.blending=THREE.NormalBlending;
     lens.material.toneMapped=false;
   }
   // 對向正線上同方向的反向運轉號誌：平常紅燈
   // 僅套用文字紀錄確認上燈為綠的機位。崇德進站仍是第二顆。
   s.greenTop=measured&&window.R3DATA.observed.greenTop.includes(Math.round(S));
+  if(s.medium&&s.medium.name!=='日南'){
+    // 談文外與白沙屯另一股的矮柱。僅畫實拍可見的伴隨紅燈，不控制本車。
+    const off=nOff(S)/2,x=X(off),z=Z(off);
+    if(t.TD(x,z)>1.71){
+      box('col',x,H_-.25,z,.31,1.12,.2,y,[.075,.08,.085]);
+      plane(FCE(3),.31,.94,x-q.dx*.105,H_+.36,z-q.dz*.105,y);
+      s.rv=glow(x-q.dx*.17,H_+.07,z-q.dz*.17,0xff2a1e,.65);
+    }
+  }
   if(pair){
     const [,off,style,red]=pair,[points]=mk(off,style);
     if(named){
@@ -91,9 +100,9 @@ function mkPre(t,s,q,o,c){o=sideClear.place(t,q,o,.5);const x=q.gx-t.o[0]+q.nx*o
  for(const e of[-.2,.2])bar('steel',[x+q.dx*.4+q.nx*e,b+.4,z+q.dz*.4+q.nz*e],[x+q.dx*.4+q.nx*e,H_+c+.5,z+q.dz*.4+q.nz*e],.028,[.45,.47,.48]);for(let l=0;l<Math.floor((c+.2)/.33);l++)bar('steel',[x+q.dx*.4+q.nx*.2,b+.6+l*.33,z+q.dz*.4+q.nz*.2],[x+q.dx*.4-q.nx*.2,b+.6+l*.33,z+q.dz*.4-q.nz*.2],.02,[.45,.47,.48]);
  const L=[[.5,.5],[.2,.5],[.8,.5],[.5,.18],[.5,.82],[.77,.24],[.23,.76]].map(([u,v])=>glow(x-q.dx*.1-q.nx*(u-.5)*-.84,H_+c+(.5-v)*.9,z-q.dz*.1-q.nz*(u-.5)*-.84,0xfff0c4,.3));s.pre.push([L,q])}
 const SC={G:0x20ff9a,Y:0xffb020,R:0xff2a1e,YY:0xffa000,YF:0xffb020},SI={3:{Y:0,G:1,R:2,YY:0,YF:0},4:{G:0,Y:1,R:2,YY:1,YF:1}},PL={G:[0,3,4],Y:[0,5,6],YY:[0,5,6],YF:[0,5,6],R:[0,1,2]};
-function lampSet(o){updateDepartures217(o);for(const k of['S','N'])for(const s of SIG[k]){if(!s.lamp)continue;let a='G';if(s.own){if(o.sig)a=o.sig(s)||'G';if(st.s>s.s+3&&st.s-s.s<2400)a='R'}else if(st.ox>s.s&&st.ox-s.s<2400)a='R';s.a=a;const d=Math.abs(s.s-st.s),sc=s.own?Math.max(.42,Math.min(2.6,d*.0065)):.5,p=s.P[s.greenTop&&s.n4===3&&a!=='R'?(a==='G'?0:1):SI[s.n4][a]];s.lamp.position.set(...p);s.lamp.material.color.setHex(SC[a]);s.lamp.scale.setScalar(sc);s.lamp.visible=a!=='YF'||performance.now()%1000<560;/* 進站拐股（12 號，45 km/h）：橙黃色閃光燈，運安會報告第 30 頁 */if(s.lamp2){
+function lampSet(o){updateDepartures217(o);for(const k of['S','N'])for(const s of SIG[k]){if(!s.lamp)continue;let a='G';if(s.own){if(o.sig)a=o.sig(s)||'G';if(st.s>s.s+3&&st.s-s.s<2400)a='R'}else if(st.ox>s.s&&st.ox-s.s<2400)a='R';s.a=a;const d=Math.abs(s.s-st.s),sc=s.own?Math.max(.42,Math.min(2.6,d*.0065)):.5,p=s.P[s.medium&&a==='R'?1:s.greenTop&&s.n4===3&&a!=='R'?(a==='G'?0:1):SI[s.n4][a]];s.lamp.position.set(...p);s.lamp.material.color.setHex(SC[a]);s.lamp.scale.setScalar(sc);s.lamp.visible=a!=='YF'||performance.now()%1000<560;/* 進站拐股（12 號，45 km/h）：橙黃色閃光燈，運安會報告第 30 頁 */if(s.lamp2){
     s.lamp2.visible=a==='YY';
-    if(s.lamp2.visible){s.lamp2.position.set(...s.P[3]);s.lamp2.scale.setScalar(sc);s.lamp2.material.color.setHex(SC.YY)}
+    if(s.lamp2.visible){s.lamp2.position.set(...s.P.at(-1));s.lamp2.scale.setScalar(sc);s.lamp2.material.color.setHex(SC.YY)}
   }if(s.rv)s.rv.scale.setScalar(sc*.85);
   if(s.go){s.go.visible=!!(s.own&&o.go&&o.go(s.gs));s.go.scale.setScalar(Math.max(.5,Math.min(2,Math.abs((s.gT||s.s)-st.s)*.008)))}
   for(const[L]of s.pre)L.forEach((m,i)=>m.visible=PL[a].includes(i))}}
@@ -119,6 +128,8 @@ function*stairsOSM(t){const by={};for(const e of PTS.st){if(NICE.has(e.st)||PH[e
   if(hi.length&&!br.length){const s=hi.reduce((a,b)=>a+b[0],0)/hi.length,o0=Math.min(...hi.map(h=>h[1]-h[2])),o1=Math.max(...hi.map(h=>h[1]+h[2]),nOff(s)+3);lbox(t,'conc',s-1.6,s+1.6,o0,o1,5.75,6.1,[.55,.54,.52]);for(const e of[-1.6,1.5])lbox(t,'corr',s+e,s+e+.1,o0,o1,6.1,7.3,[.55,.6,.62],3);lbox(t,'corr',s-1.9,s+1.9,o0-.3,o1+.3,8.7,8.82,[.6,.63,.64],3);for(let o=o0;o<=o1;o+=4)for(const e of[-1.5,1.5]){const p=LF(t,s+e,o);box('steel',p[0],6.1,p[2],.12,2.6,.12,YAW(p[3]),[.5,.52,.53])}}yield}}
 // ---------- 平交道：設備沿「軌道方向」錯開，斜交路口也不會侵入軌道 ----------
 function trackDist(t){if(t.TD)return t.TD;const g=new Map,K=(x,z)=>Math.floor(x/12)*4096+Math.floor(z/12),ad=p=>{for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/8)),S=new Set;for(let k=0;k<=n;k++)for(const u of[-1,0,1])for(const v of[-1,0,1])S.add(K(a[0]+(b[0]-a[0])*k/n+u*12,a[1]+(b[1]-a[1])*k/n+v*12));for(const k of S){let l=g.get(k);if(!l)g.set(k,l=[]);l.push([a[0],a[1],b[0],b[1]])}}};
+ // 西部圖磚的裝飾股也有鋼軌。直接索引畫面所用的折線，不加入可排車的進路。
+ if(t.west)for(const line of t.visibleRails)ad(line.p);
  ad(t.S1.p);ad(t.N1.p);for(const p of t.running?.paths||[])ad(p);for(const r of t.R)if(r.p.length>1&&!r.h)ad(r.p);return t.TD=(x,z)=>{let m=99;for(const[a,b,c,d]of g.get(K(x,z))||[]){const X=c-a,Z=d-b,u=Math.max(0,Math.min(1,((x-a)*X+(z-b)*Z)/(X*X+Z*Z||1)));m=Math.min(m,Math.hypot(a+X*u-x,b+Z*u-z))}return m}}
 function crossing(q0,t){const level=q0.level??0,TD=trackDist(t),tq=gat('S',q0.s),g={n:q0.n,x:q0.p[0],z:q0.p[1],dx:q0.d[0],dz:q0.d[1],w:q0.w,t:q0.t,s:q0.s,sn:PA.N.L-q0.sn,ox:t.o[0],oz:t.o[1]},w=g.w,sn=Math.max(linkCross.site(g.s) ? .31 : .45,Math.abs(g.dx*tq.nx+g.dz*tq.nz)),sg=Math.sign(g.dx*tq.nx+g.dz*tq.nz)||1,cs=g.dx*tq.dx+g.dz*tq.dz;
  const link=linkCross.site(g.s);

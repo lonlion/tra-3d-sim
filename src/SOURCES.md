@@ -784,3 +784,7 @@ python3 -B src/test/measure217.py
 - [22 款笛音](verification/sound/horns.csv)及[88 段公開影片的量測時窗](verification/sound/sources.csv)。採用 Web Audio 原創合成。除 EMU900 兩支氣笛外，其餘音高屬推定，頻率會受來車方向、車號和收音位置影響。高低管和電笛分開查核。詳見[辨認方式與來源差異](verification/sound/README.md)。
 - [臺鐵 520 輛專業訓練 C11200934 第 40 頁](https://report.ndc.gov.tw/ReportFront/PageSystem/reportFileDownload/C11200934/001#page=40)低音 370、高音 660 Hz。EMU3000 紅色開關依[運安會 229 次報告圖 1.5-2](https://www.ttsb.gov.tw/media/9242/1130621臺鐵第229次車新自強號新和仁隧道正線出軌事故調查報告.pdf#page=25)獨立鳴高音 3 秒。GE 共用駕駛台 E406、車頭 E207 的差異仍在，依使用者指定可獨立選擇 E200、E300、E400 笛音，預設 E400。EMU500 四輛及八輛選未改或機電改，預設未改。
 - [運安會 3231 次報告第 40 頁](https://www.ttsb.gov.tw/media/5131/0806臺鐵第3231與第129次車三塊厝站重大鐵道事故調查報告.pdf#page=40)對應原版超速告警及常用、緊急制動。聲音以 [ERA 015560 v4.0.0 第 14.3 節](https://www.era.europa.eu/system/files/2023-12/index006_-_ERA_ERTMS_015560_v400.zip)參考訊號另行合成，對應邏輯與音色用於遊戲，未能核實臺鐵各車型實際聲型。
+
+### 2027-01-01 海風號、北段並行股與里程
+
+海風號實體雙黃的取樣秒點、天橋及月台對照、1137 次與 511 次的支線桿位、圖資編號、分線起算與不確定處見[沿線判讀](verification/west/海風號.md)。[營業里程](H/ref/mileage.json)採臺鐵 1140508 表及交通部平鎮公告。[逐站對照表](verification/west/mileage.csv)列出工作版舊位置與採用值。

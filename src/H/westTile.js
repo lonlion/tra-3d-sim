@@ -208,8 +208,8 @@ const westScene=(()=>{
     yield;
     for(const r of t.R)bed(r.q||r.p,r.qh||r.h,3);
     let count=0;
-    for(const [v,h] of t.extra){
-      const p=pairs(v);bed(p,h,4);
+    for(const {p,h} of t.visibleRails){
+      bed(p,h,4);
       if(++count%6===0)yield;
     }
     yield*swDraw(t);
@@ -382,7 +382,14 @@ const westScene=(()=>{
             off=sign<0?Math.min(off,p.a(d)-2.7):Math.max(off,p.b(d)+2.7);
         }
         off=sideClear.outer(t,s,off,2.7);
-        const free=v=>{const [x,,z]=P(v);return t.TD(x,z)>2.58};
+        // 511 次 1:46～2:20 與 1137 次 2:03:44～2:04:04，鶯歌、新豐站外的股間單桿。
+        // 兩側都要能容納桿身和混凝土座。股距太小才改由軌外門架跨越。
+        const between=sign<0&&t.west==='W'&&
+          (s>716150&&s<717600||s>=761560&&s<=761840);
+        const free=v=>{const [x,,z]=P(v);return t.TD(x,z)>(between?2.05:2.58)};
+        if(between&&!free(off)){
+          for(let v=-3;v<-2.05;v+=.08)if(free(v)){off=v;break}
+        }
         while(!free(off)&&Math.abs(off)<45)off+=sign*.6;
         if(!free(off))continue;
         supports.push([sign,off]);
@@ -392,7 +399,8 @@ const westScene=(()=>{
         const base=bridge?-.35:-.85;
         if(bridge||gantry)B('steel',o,base,.245,7.96-base,.26,[.45,.49,.51]);
         else d.rod(o,base,8.42,.17,[.58,.59,.56],'conc',8);
-        B('conc',o,base,.57,.71,.57,grey);
+        // 桿座須接到地面，尤其是道床斜面與鄰股之間。
+        B('conc',o,bridge?base:-1.6,.57,bridge?.71:1.49,.57,grey);
         if(!gantry)cantilever(sign<0?0:gap,sign,o);
       }
       if(gantry){
@@ -412,11 +420,12 @@ const westScene=(()=>{
   }
   // 天橋與跨站體取影像的相對位置，軌面以上高度和長度為模型推定。
   const shortRoof=new Set('三姓橋 香山 崎頂 新富 南勢 造橋 談文 龍港 日南'.split(' '));
-  const spanAt=st=>st.s+({三義:76,內壢:-18,鳳鳴:35,北湖:44,新埔:55,白沙屯:52,大山:42}[st.n]||0);
+  const spanAt=st=>st.s+({三義:76,內壢:-18,鳳鳴:35,北湖:44,談文:-8,大山:-15,龍港:-46,白沙屯:10,新埔:77,苑裡:47,清水:23,龍井:48,成功:westKey==='L'?-104:74}[st.n]||0);
   const spanWidth=st=>st.n==='豐原'?0:st.type==='hall'?({山佳:27,鳳鳴:12,桃園:51,新烏日:70,竹南:48,豐原:96,平鎮:14}[st.n]||35):st.type==='foot'?5:0;
   const arcade=st=>st.type==='arch'||st.n==='臺中'||st.n==='豐原';
+  const openBridge=st=>st.type==='foot'&&(westKey==='C'&&st.s>790000&&st.n!=='彰化'||st.n==='成功');
   function westRoof(st,s){
-    if(arcade(st))return s>st.S[0]+6&&s<st.S[1]-6;
+    if(arcade(st)||st.n==='後龍')return s>st.S[0]+6&&s<st.S[1]-6;
     return Math.abs(s-spanAt(st))<spanWidth(st)/2+1;
   }
   function platforms(st){
@@ -438,19 +447,28 @@ const westScene=(()=>{
   }
   function* platform(t,st,part,index){
     const {l,r,a,b}=part,center=d=>(a(d)+b(d))*.5;
-    const narrow=shortRoof.has(st.n),l0=narrow?(l+r)/2-29:l+9,r0=narrow?l0+58:r-9;
-    const high=arcade(st),buried=st.n==='基隆',open=!(high||buried),light=[1.11,1.08,.94];
+    // 海風號畫面中的短棚、露天面與天橋。棚長、端點、色彩均為推定。
+    const narrow=shortRoof.has(st.n),mid=(l+r)/2;
+    const half=({談文:12,大山:index?0:17,龍港:index?0:16,新埔:0,白沙屯:42,
+      龍井:55,大肚:61,臺中港:index?30:12,通霄:98,沙鹿:115,成功:105}[st.n]??(narrow?29:Infinity));
+    const l0=Math.max(l+9,mid-half),r0=Math.min(r-9,mid+half);
+    const high=arcade(st)||st.n==='後龍',buried=st.n==='基隆',open=!(high||buried),light=[1.11,1.08,.94];
     const temporary=['鳳鳴','平鎮','內壢','中壢','桃園'].includes(st.n);
     const colColor=({中壢:[.76,.67,.54],內壢:[.59,.29,.066],后里:[.43,.13,.13],八堵:[.12,.33,.41],
       三坑:[.81,.81,.76],山佳:[.14,.16,.18],鶯歌:[.56,.49,.31],竹南:[.12,.31,.28],
       苗栗:[.68,.67,.62],新竹:[.76,.73,.64],彰化:index?[.1,.34,.32]:[.19,.33,.47],埔心:[.65,.55,.39],
-      基隆:[.66,.67,.67],造橋:[.62,.32,.22]}[st.n]|| (temporary?[.54,.56,.55]:[.48,.49,.48]));
+      基隆:[.66,.67,.67],造橋:[.62,.32,.22],談文:[.84,.83,.78],大山:[.71,.62,.52],白沙屯:[.96,.96,.94],
+      新埔:[.82,.76,.66],通霄:[.48,.49,.46],苑裡:[.84,.76,.57],日南:[.49,.71,.55],大甲:[.86,.78,.66],
+      臺中港:[.78,.79,.76],清水:[.83,.75,.56],沙鹿:[.84,.78,.67],龍井:[.14,.48,.39],大肚:[.31,.32,.32],
+      追分:[.4,.43,.45],成功:[.54,.56,.56]}[st.n]|| (temporary?[.54,.56,.55]:[.48,.49,.48]));
     const fascia=({后里:index?[.16,.57,.29]:[.87,.84,.76],竹南:[.12,.25,.22],新竹:index===1?[.38,.18,.1]:[.24,.23,.21],
       鳳鳴:[.76,.77,.68],中壢:[.83,.8,.74],香山:[.34,.24,.14],彰化:[.73,.73,.68],三坑:[.65,.68,.7],
-      桃園:[.21,.25,.29],大肚:[.54,.45,.31]}[st.n]|| (temporary?[.18,.31,.46]:[.39,.44,.45]));
+      桃園:[.21,.25,.29],大肚:[.35,.36,.36],談文:[.73,.75,.74],龍港:[.84,.79,.65],白沙屯:white,
+      通霄:[.38,.37,.33],苑裡:[.81,.75,.59],日南:[.78,.85,.74],大甲:[.52,.38,.28],清水:[.83,.8,.69],
+      沙鹿:[.36,.54,.34],龍井:[.15,.48,.39],追分:[.76,.76,.73],成功:[.43,.43,.41]}[st.n]|| (temporary?[.18,.31,.46]:[.39,.44,.45]));
     const masonry=st.n==='基隆'||st.n==='臺中'||st.n==='豐原',tileColor=masonry?[.94,.93,.91]:temporary?[.8,.79,.75]:[.8,.78,.73];
     const invert=st.n==='桃園'||st.n==='中壢'||st.n==='三坑';
-    const round=['新竹','香山','大肚','通霄','彰化','後龍'].includes(st.n);
+    const round=['新竹','香山','大肚','通霄','彰化','龍井','成功','大肚'].includes(st.n);
     strip(t,l,r,4,(u,d,band)=>{
       band('plat',a,b,PY,PY,tileColor,up,masonry?1.85:3,masonry?1.85:3);
       if(masonry)band('plat',p=>center(p)-.53,p=>center(p)+.53,PY+.005,PY+.005,[.54,.55,.56],up,1.8,1.8);
@@ -465,8 +483,11 @@ const westScene=(()=>{
         band('conc',p=>y(p)-v*.21,y,PY+.015,PY+.015,[.87,.74,.46]);
       }
     });
-    if(open){
-      strip(t,l0,r0,5,(u,d,band)=>{
+    // 梯道、電梯井處斷開棚頂，柱梁及座椅也不能穿過梯道。
+    const gap=openBridge(st),s0=spanAt(st);
+    const roofs=gap?[[l0,Math.min(r0,s0-4.9)],[Math.max(l0,s0+10.5),r0]]:[[l0,r0]];
+    if(open)for(const [start,end] of roofs){
+      strip(t,start,end,5,(u,d,band)=>{
         const edges=[p=>a(p)-.19,p=>b(p)+.19],h=temporary?4.49:4.67;
         for(const [i,edge] of edges.entries()){
           const side=i?d.right:d.left;
@@ -493,7 +514,8 @@ const westScene=(()=>{
     for(let s=l+14;s<r-8;s+=buried?9:8.4,idx++){
       if(s<t.lo||s>=t.s[1])continue;
       const d=datum(t,s),{block:B,pt:P}=d,c=center(d),w=b(d)-a(d);
-      const canopy=s>=l0&&s<=r0,gate=spanWidth(st)&&Math.abs(s-spanAt(st))<spanWidth(st)/2+2;
+      const canopy=roofs.some(([start,end])=>s>=start&&s<end);
+      const gate=gap?s>=s0-8&&s<=s0+13:spanWidth(st)&&Math.abs(s-s0)<spanWidth(st)/2+2;
       const height=buried?6.14:high?7.35:4.66;
       if((canopy||buried||high)&&!gate){
         if(buried)d.rod(c,PY,height-PY,.55,colColor,'conc',14);
@@ -502,6 +524,10 @@ const westScene=(()=>{
           if(round||st.n==='苗栗')d.rod(c,PY,top-PY,.163,colColor,'steel',9);
           else B('steel',c,PY,.245,top-PY,.27,colColor);
           B('conc',c,PY,.38,.45,.38,grey);
+          if(['大甲','沙鹿','清水','龍井'].includes(st.n)){
+            const band=st.n==='龍井'?colColor:st.n==='清水'?[.52,.43,.37]:[.51,.13,.11];
+            B('col',c,PY,.39,1.05,.39,band);
+          }
           if(st.n==='新竹'||st.n==='內壢')B('col',c,PY+.03,.34,1.07,.34,st.n==='新竹'?[.36,.15,.092]:[.57,.235,.038]);
           B('steel',c,top,w+.1,.21,.145,st.n==='中壢'?[.94,.88,.76]:grey);
           B('steel',c,top-.05,w+.18,.055,.2,fascia);
@@ -542,10 +568,11 @@ const westScene=(()=>{
         }
       }
       if(idx%8===2&&!gate&&w>2.85){
-        const M=wsign(st.n,st.en,'#17803a',1);
         const [px,y,pz]=P(c,PY+1.81,-2);
         // 牌面長邊沿月台方向，兩面分開，避免背面文字左右反寫。
         for(const dir of [-1,1]){
+          const M=pane('west-board-'+westKey+'-'+st.n+dir,640,380,
+            nameBoard(st.n,'#17803a',dir>0,LI.westRoute.st),1);
           const angle=Math.atan2(d.q.nx*dir,d.q.nz*dir);
           plane(M,1.68,.84,px+d.q.nx*dir*.039,y,pz+d.q.nz*dir*.039,angle);
         }
@@ -559,21 +586,68 @@ const westScene=(()=>{
       const d=datum(t,s);d.block('conc',center(d),-.6,b(d)-a(d),PY+.61,.08,grey);
     }
   }
+  // 海風號 27:36～27:49。後龍的淺色鋼桁架跨過兩股，中央沒有封閉的橫向站房。
+  function houlong(t,st,parts){
+    const l=st.S[0]+12,r=st.S[1]-12,ivory=[.85,.82,.73];
+    const width=d=>d.n/2+8.6,at=f=>d=>d.n/2+width(d)*f;
+    const arc=f=>7.36+2.13*(1-f*f);
+    strip(t,l,r,9,(a,d,band)=>{
+      for(let i=-6;i<6;i++){
+        const u=i/6,v=(i+1)/6;
+        band('corr',at(u),at(v),arc(u),arc(v),tintS);
+        band('corr',at(u),at(v),arc(u)-.13,arc(v)-.13,[.58,.55,.48],down);
+      }
+    });
+    run(l,r,10,s=>{
+      if(s<t.lo||s>=t.s[1])return;
+      const d=datum(t,s),P=d.pt;
+      for(const p of parts){
+        const c=(p.a(d)+p.b(d))/2;
+        d.rod(c,PY,6.58-PY,.245,ivory,'conc',12);
+        for(const sign of [-1,1])bar('steel',P(c,5),P(c+sign*2.2,6.65),.14,ivory);
+      }
+      for(let i=-6;i<6;i++){
+        const x=at(i/6)(d),z=at((i+1)/6)(d);
+        const a=P(x,arc(i/6)-.17),b=P(z,arc((i+1)/6)-.17),c=P((x+z)/2,6.61);
+        bar('steel',a,b,.14,ivory);bar('steel',a,c,.093,ivory);bar('steel',c,b,.093,ivory);
+      }
+      d.block('steel',d.n/2,6.53,width(d)*2,.16,.22,ivory);
+    });
+  }
+  // 成追雙軌化後追分改走地下道。只建畫面可見的玻璃出入口。
+  function entrance(t,st,parts){
+    const s=st.s+(westKey==='L'?-5:-42);
+    if(s<t.lo||s>=t.s[1])return;
+    const d=datum(t,s);
+    for(const p of parts){
+      const c=(p.a(d)+p.b(d))/2,w=Math.min(2.6,p.b(d)-p.a(d)-1.8);
+      if(w<1.3)continue;
+      d.block('conc',c,PY,w,.46,5.2,grey);
+      d.block('col',c,PY+.46,w,2.39,5.2,[.085,.22,.21]);
+      for(const sign of [-1,1])for(let i=-2;i<=2;i++)
+        d.block('steel',c+sign*w/2,PY,.085,2.93,.09,grey,1.29*i);
+      d.block('steel',c,PY+2.85,w+.28,.17,5.46,tintS);
+    }
+  }
   function concourse(t,st,parts){
+    if(st.n==='追分')return entrance(t,st,parts);
     const s=spanAt(st),len=spanWidth(st);
     if(!len||s<t.lo||s>=t.s[1])return;
     const d=datum(t,s),{block:B,pt:P,n}=d;
     const l=Math.min(...parts.map(p=>p.a(d)))-5,r=Math.max(...parts.map(p=>p.b(d)))+5;
     const w=r-l,x=(r+l)/2,h=7.55,hall=st.type==='hall';
-    B('conc',x,h,w,1.04,len,tintS,0,4);
+    const coast=openBridge(st);
+    const green=st.n==='龍井',frame=green?[.11,.43,.36]:[.69,.71,.71];
+    B('conc',x,h,w,1.04,len,green?frame:tintS,0,4);
     B('corr',x,h+4.25,w+1,.33,len+1.2,[.48,.57,.59],0,3);
     for(const sign of [-1,1]){
       const v=(len/2-.17)*sign;
       B('conc',x,h+1.04,w,1.06,.3,white,v,4);
-      B('col',x,h+2.1,w,2.15,.25,[.098,.165,.205],v);
+      if(!coast||st.n==='苑裡')B('col',x,h+2.1,w,2.15,.25,coast?[.43,.68,.74]:[.098,.165,.205],v);
+      else for(let j=0;j<5;j++)B('steel',x,h+2.14+j*.41,w,.028,.048,frame,v);
       for(let i=l;i<r;i+=2.04){
-        B('steel',i,h+1.64,.098,2.68,.38,[.6,.66,.7],v);
-        if(!hall)for(const e of [-1,1])bar('steel',P(i,h+3.1+e,v),P(i+1.99,h+3.1-e,v),.075,[.62,.65,.67]);
+        B('steel',i,h+1.64,.098,2.68,.38,frame,v);
+        if(!hall&&!coast)for(const e of [-1,1])bar('steel',P(i,h+3.1+e,v),P(i+1.99,h+3.1-e,v),.075,[.62,.65,.67]);
       }
       B('steel',x,h+.74,w+.4,.14,.23,[.22,.39,.42],sign*len/2);
       B('lamp',x,h-.07,Math.min(w,14),.066,.12,[.91,.88,.74],v);
@@ -581,6 +655,15 @@ const westScene=(()=>{
     for(const p of parts){
       const c=(p.a(d)+p.b(d))/2,width=Math.min(p.b(d)-p.a(d)-1.4,hall?3:2);
       if(width<1)continue;
+      if(['白沙屯','成功','苑裡','清水'].includes(st.n)){
+        const glass=st.n==='成功'?[.12,.34,.36]:[.24,.31,.38];
+        B('col',c,PY,width,11.68,2.3,glass,-3.6);
+        for(const side of [-1,1]){
+          for(const u of [-4.75,-2.45])B('steel',c+side*width/2,PY,.112,11.7,.12,grey,u);
+          for(let j=1;j<=7;j++)B('steel',c+side*width/2,PY+1.52*j,.09,.065,2.38,grey,-3.6);
+        }
+        B('steel',c,PY+11.68,width+.22,.2,2.52,grey,-3.6);
+      }
       for(const sign of [-1,1]){
         B('conc',c,PY,.77,h-PY,.93,tintS,sign*(len/2-.8));
         B('conc',c,h-.93,width,.95,2.9,tintS,sign*(len/2-.8));
@@ -591,7 +674,16 @@ const westScene=(()=>{
         for(let i=0;i<32;i++)B('conc',c,PY+(h+.96-PY)*(31-i)/32,width,.235,.31,grey,z+i*.29);
         for(const sign of [-1,1]){
           const x=c+sign*width*.46;
-          bar('steel',P(x,h+1.88,z),P(x,PY+1.04,z+9.26),.054,grey);
+          if(coast){
+            bar('steel',P(x,h+3.86,z),P(x,PY+2.92,z+9.26),.095,frame);
+            for(let j=0;j<=8;j++){
+              const u=j/8,y=h+.85+(PY-h-.85)*u;
+              B('steel',x,y,.064,3,.064,frame,z+u*9.26);
+            }
+            if(sign===1)for(let j=0;j<16;j++)
+              B('corr',c,h+3.86-(h+.94-PY)*j/16,width+.29,.11,.66,tintS,z+j*9.26/16);
+          }
+          bar('steel',P(x,h+1.88,z),P(x,PY+1.04,z+9.26),.054,frame);
           bar('steel',P(x,h+.73,z),P(x,PY-.1,z+9.26),.22,grey);
         }
       }
@@ -785,6 +877,17 @@ const westScene=(()=>{
   }
   function noiseScreens(t){
     // 110 次 1:32～1:37，臺中高架的外牆及豐原站順行出站後的綠色隔音屏。
+    if(westKey==='C'){
+      // 海風號 19:30，談文前橋面兩側藍白條紋。以橋面為界推定兩端。
+      for(const sign of [-1,1]){
+        const edge=d=>deckEdge(t,sign,d)-sign*.16;
+        strip(t,795609.14,795895.76,3,(p,d,band)=>{
+          for(let i=0;i<8;i++)band('col',edge,edge,.76+i*.19,.95+i*.19,
+            i<4?[.41,.67,.79]:[.81,.87,.89],sign<0?d.right:d.left);
+          d.block('steel',edge(d),.64,.085,1.73,.09,white);
+        });
+      }
+    }
     if(westKey!=='M')return;
     const runs=[[844420,844960,-1],[845696,848730,1],[845688,847230,-1],
                 [848750,852410,1],[852550,853590,-1],[857318,858260,1],
@@ -806,7 +909,7 @@ const westScene=(()=>{
   function stationLife(t,st,part,index){
     const {l,r,a,b}=part;
     const s=(l+r)*.5,d=datum(t,s),width=b(d)-a(d),faces=PIDS[st.n];
-    const high=arcade(st)||st.n==='基隆';
+    const high=arcade(st)||st.n==='基隆'||st.n==='後龍';
     const lane=st.side[0]==='I'?['S','N']:index?['N']:['S'];
     if(faces&&index<(st.side[0]==='I'?1:2)){
       for(const k of lane){
@@ -846,7 +949,8 @@ const westScene=(()=>{
         stationLife(t,st,parts[i],i);
       }
       stationExterior(t,st,parts);
-      if(arcade(st))vaulted(t,st,parts);
+      if(st.n==='後龍')houlong(t,st,parts);
+      else if(arcade(st))vaulted(t,st,parts);
       else concourse(t,st,parts);
       yield;
     }
@@ -927,6 +1031,7 @@ const westScene=(()=>{
     }
     t.S1=slice('S',t.lo,t.s[1],t.o);
     t.N1=slice('N',t.n[0],t.n[1],t.o);
+    t.visibleRails=t.extra.map(([v,h])=>({p:pairs(v),h}));
     branchTracks(t);sideClear.prepare(t);swPrep(t);
     TDG=trackDist(t);CTX.tr=t.R.map(r=>r.p);
     yield*land(t);yield*horizon(t);yield*roads(t);yield*transit(t);yield*bridges(t);yield*line(t);

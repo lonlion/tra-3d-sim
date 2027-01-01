@@ -251,18 +251,102 @@ class Landscape:
                 h=a.h(v)+np.where(v>867400,16.8,11.5) if fast else a.h(v)+np.where(v<855000,12.3,9.5)
                 if fast and 867300<np.mean(v)<868150:h[:]=a.h(867620)+16.8
                 t['metro'].append([int(fast),np.round(q-self.origin,2).ravel().tolist(),np.round(h,2).tolist()])
+    def hsinchu(self,aux):
+        # 1137 次 2:16:56～2:18:08。內灣線與正線並行，不能在離軌 3.45 m
+        # 或車站裁切邊界直接截斷。中間沿 OSM，站內橫距配合遊戲月台推定。
+        a=self.a
+        ids={141030694,327757937,1558813187,1558810416,327757935}
+        ways={}
+        for j,(i,_) in enumerate(self.ctx.rails):
+            if i in ids:
+                p=np.array(self.ctx.rtree.geometries[j].segmentize(6).coords)
+                s,y=a.so(p)
+                ways[i]=np.c_[s,y]
+        _,(_,_,end,_),w,_=a.stations['北新竹']['aux'][0]
+        _,(_,_,_,stop),width,_=a.stations['新竹']['aux'][0]
+        def rail(path,left,right):
+            u,v=np.vstack([ways[i] for i in path]).T
+            order=np.argsort(u)
+            l,r=max(self.left,left),min(self.right,right)
+            if r<=l:return
+            s=np.linspace(l,r,math.ceil((r-l)/4)+1)
+            y=np.interp(s,u[order],v[order])
+            if path[0]==327757937:
+                y=-w+(np.minimum(y,-3.85)+w)*fade((s-end)/80)
+            elif path[0]==141030694:
+                y=-15.9+(y+15.9)*fade((s-771700)/110)
+            else:
+                # 兩座島式月台間的內灣線，兩端分別接到共用岔心。
+                y-=blend(s,772695,773001,123)*(y+15.42)
+                y+=fade((s-773001)/(right-773001))*(-width-y)
+            aux.append([np.round(a.xy(s,y)-self.origin,2).ravel().tolist(),np.round(a.h(s),2).tolist()])
+        join=ways[141030694][:,0].max()
+        rail([327757937],end,join)
+        rail([141030694],ways[141030694][:,0].min(),join)
+        rail([1558813187,1558810416,327757935],join,min(stop,ways[327757935][:,0].max()))
+        return ids
     def extra(self):
         a=self.a;t=self.tile
         aux=[]
+        drawn=self.hsinchu(aux) if a.k=='M' and self.k in (321,322) else set()
+        parallel={('L',337350414):('追分',1,False),('L',337350401):('追分',1,True),
+                  ('L',103544834):('成功',1,False),('L',337350415):('成功',1,True),
+                  ('M',103544880):('成功',1,True),('C',773909570):('追分',-1,True)}
         # 站場附近保留實際的側股、出入庫線與分歧。主線、可行車待避股另由同一張行車表繪製。
         for j in sorted(self.ctx.rtree.query(self.path.buffer(105,quad_segs=2))):
             g=self.ctx.rtree.geometries[j]
             i,tags=self.ctx.rails[j]
+            if i in drawn:continue
             p=np.array(g.simplify(.15).segmentize(9).coords)
             s,y=a.so(p);d=np.maximum(-y,y-a.gap(s))
+            # 新豐北端，369651830 在節點 3304205495 併入 323643704。
+            # 遊戲的側線比原圖提早分岔，把支線尾段接到同一股的平滑曲線上。
+            if a.k=='M' and self.k==317 and i==369651830:
+                _,(l,b,_,_),width,_=a.stations['新豐']['aux'][0]
+                ramp=-width*fade((s-l)/(b-l))
+                join=np.flatnonzero(ramp>y)[0]-1
+                assert join>=0, "新豐側線節點需重新核對"
+                s=s[join:]
+                y=y[join:]
+                y[0]=ramp[join]
+                stop=next(iter(np.flatnonzero(abs(y)>90)),len(s))
+                pts=a.xy(s[:stop],y[:stop])
+                aux.append([np.round(pts-self.origin,2).ravel().tolist(),np.round(a.h(s[:stop]),2).tolist()])
+                continue
+            # 鶯歌站外中興一號支線。一般去重會消掉靠近正線的岔端和整條渡線。
+            # 用圖資節點投影銜接已平滑的站場側線；只畫鋼軌，不新增行車進路。
+            if a.k=='M' and self.k==298 and i in (300628440,1061049401):
+                if i==300628440:
+                    _,(_,_,c,r),width,_=a.stations['鶯歌']['aux'][0]
+                    start=-width*float(fade((r-s[0])/(r-c)))
+                    mix=fade((s-s[0])/(716048-s[0]))
+                    y=start+(np.minimum(y,-3.8)-start)*mix
+                else:
+                    y[-1]=0
+                # 遠端回折後也可能投影回本磚。只取從岔端到首次越界的連續點。
+                stop=next(iter(np.flatnonzero((s>self.right+4.5)|(abs(y)>90))),len(s))
+                pts=p[:stop].copy()
+                adjust=s[:stop]<716120
+                pts[adjust]=a.xy(s[:stop][adjust],y[:stop][adjust])
+                aux.append([np.round(pts-self.origin,2).ravel().tolist(),np.round(a.h(s[:stop]),2).tolist()])
+                continue
+            # 兩個接軌站的另一線不能被站區去重截掉。保持兩股夾一島，
+            # 站外接回 OSM。橫距配合遊戲已平滑的軌心，非現場量測。
+            if (a.k,i) in parallel:
+                name,sign,outer=parallel[a.k,i]
+                _,l,r,_,w=a.stations[name]['extraPF']
+                axis=a.gap(s) if sign>0 else 0
+                target=axis+sign*(6.3+w+1.8 if outer else 4.5)
+                mix=blend(s,l-18,r+18,95)
+                y=y+(target-y)*mix
+                if a.k=='L' and name=='成功':
+                    y=np.where((s>914350)&(s<914570),np.maximum(y,axis+3.95),y)
+                p[mix>0]=a.xy(s[mix>0],y[mix>0])
+                d=np.maximum(-y,y-a.gap(s))
             mask=(d>3.45)&(d<90)&(s>=self.left-4.5)&(s<self.right+4.5)
             if not mask.any():continue
             for n,st in self.nearSt.items():
+                if (a.k,i) in parallel and parallel[a.k,i][0]==n:continue
                 margin=6 if st['side'][0]=='I'else max(st['width'])+3.8
                 if st.get('extraPF') or n=='竹南':
                     mask&=(abs(s-st['s'])>310)|(d>26)

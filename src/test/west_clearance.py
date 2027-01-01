@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'H'))
 from t import sync_playwright,launch
 
-SCAN="""async ([ti,prefix])=>{
+SCAN="""async ([ti,prefix,branch])=>{
   const D=W3._(),{TILES,PA,LI,THREE}=D;
   const dir=D.st.k,lo=Math.max(PA.S.c[0],ti*LI.TL),hi=Math.min(PA.S.L,(ti+1)*LI.TL);
   const T=D.T_of(dir,(lo+hi)/2);
@@ -36,6 +36,19 @@ SCAN="""async ([ti,prefix])=>{
     const [a,b]=[D.S_of(k,start),D.S_of(k,start+4*(V.length-1))].sort((x,y)=>x-y);
     for(let s=Math.max(lo-reach,a);s<Math.min(hi+reach,b);s+=.6)
       if(Math.abs(off(D.T_of(k,s)))>.15)station(s,k,off,name);
+  }
+  // 鶯歌、新豐站外支線是圖磚景物，沒有可行車的 R3SIDE。另取實際鋼軌折線作斷面。
+  if(branch){
+    const [points,h]=branch;
+    for(let i=1;i<h.length;i++){
+      const j=i*2,x=points[j-2],z=points[j-1],dx=points[j]-x,dz=points[j+1]-z,len=Math.hypot(dx,dz);
+      for(let d=0;d<len;d+=.6){
+        const u=d/len,X=x+dx*u,Z=z+dz*u,cell=id(X,Z);
+        if(!buckets.has(cell))buckets.set(cell,[]);
+        buckets.get(cell).push([X,Z,h[i-1]+(h[i]-h[i-1])*u,-dz/len,dx/len,'支線',i]);
+        count++;
+      }
+    }
   }
   // 將跨越斷面的三角形切成線段，再以局部軌頂高度求它落在車體界限內的部分。
   function intersect(a,b,c,q,material){

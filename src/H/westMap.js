@@ -15,7 +15,8 @@ function joinWest(code){
   const head=s=>s<C.start,coast=code==='C';
   const core=a=>a.filter(r=>inWestCore(r[0]));
   const merge=(k,shared)=>K[k].concat(shared,coast?M[k].filter(row=>head(row[0])):[],tail[k]);
-  const st=K.st.concat(A.st.filter(x=>inWestCore(x.S[0])),coast?M.st.filter(x=>head(x.s)):[],tail.st);
+  const coreStations=A.st.filter(x=>inWestCore(x.S[0])).map(x=>({...x,en:x.en||LINES.north.sta.find(s=>s[0]===x.n)?.[1]}));
+  const st=K.st.concat(coreStations,coast?M.st.filter(x=>head(x.s)):[],tail.st);
   const nf={s0:K.nf.s0,st:40,n:[]};
   for(let s=nf.s0;s<=tail.SL+39.999;s+=nf.st){
     const src=s<K.SL?K:s<M.start?A:coast&&s<C.start?M:tail;

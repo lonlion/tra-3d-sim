@@ -18,6 +18,12 @@ function banqiaoSection(M,seg){
   CUR.banqiao={home,dep,exit};
   applyBand(home,exit,commonLimit(BANQIAO.limit),seg);
 }
+function coastApproach(){
+  if(!CUR.coastMedium?.length||G.dir<=0||G.v<0)return 999;
+  const ahead=CUR.coastMedium.find(q=>q.pos>=G.pos);
+  if(!ahead||ahead.pos-G.pos>2000)return 999;
+  return Math.sqrt(60**2+Math.max(0,ahead.pos-G.pos-5)*12.96);
+}
 function banqiaoApproach(){
   if(!CUR.banqiao||G.dir<=0||G.v<0)return 999;
   const d=CUR.banqiao.home-G.pos;
@@ -27,6 +33,13 @@ function banqiaoApproach(){
 }
 function r3Asp(s,nx){
   const normal=routeAspect(s,nx);
+  if(s.medium){
+    // 只讀取進路，絕不在畫燈時取得或釋放單線。尚未取得進路及前車佔用時顯示險阻。
+    if(normal!=='G')return normal;
+    if(G.sg&&Math.abs((sgSec()[G.sg.own]?.z0??-1)-s.medium.end)>1)return 'R';
+    const a=aspAt(s.medium.pos);
+    return a==='R'||a==='Y'?a:'YY';
+  }
   if(!CUR.banqiao||normal==='R'||(s.kind!=='home'&&s.kind!=='dep')||
       (s.n??STOPS[s.gs]?.n)!=='板橋')return normal;
   // 聯鎖、前車、終到不開放的出發進路都有優先權，不可用雙黃蓋掉險阻。
