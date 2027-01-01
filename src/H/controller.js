@@ -7,8 +7,12 @@ const controllerProfiles={
   semi:[140,0,7],taroko:[140,0,8],puyuma:[140,0,7],express:[150,0,7],
   pp:[0,0,8],pp500:[130,0,8],chukuang:[130,0,8],ge:[0,0,8],
   dr3100:[0,6,8],dr1000:[0,6,8],lanpi:[0,8,8],
-  e500:[130,0,8],emd:[0,8,8],r200:[0,5,8]
+  e500:[130,0,8],emd:[0,8,8],r200:[110,8,8]
 };
+// R200（臺鐵 C11300530 p.39–40、C11301225 p.56–57）：8 段油門＋LCMS 可切換速控，預設 5～110 km/h
+const R200_SC=[5,25,35,45,60,75,100,110];
+const isR200=T=>!!(T?.freight&&(T.floco||T.DE?.n?.toLowerCase())==='r200');
+const r200Speed=()=>!!(G?.scMode&&isR200(G.T));
 function profile(T){
   if(!T)return controllerProfiles.local;
   if(T.comp==='lanpi')return controllerProfiles.lanpi;
@@ -20,10 +24,14 @@ function profile(T){
   return controllerProfiles[T.id];
 }
 const canSpeed=T=>!!profile(T)[0],NB=T=>profile(T)[2];
-const throttleSteps=T=>profile(T)[1];
+function throttleSteps(T){
+  const [v,n]=profile(T);
+  return (G&&G.scMode&&v)?0:n;
+}
 function NP(T){
   const [v,n]=profile(T);
-  return n||((G&&G.scMode&&v)?v:100);
+  if(G&&G.scMode&&v)return v;
+  return n||100;
 }
 // 臺鐵 C11400601，第 64～65 頁。OFF、INCH、5 有定位，5 至 130 無段。
 // 兩端之間用直線內插。牽引力百分比是玩家操作行程，未當作實物刻度。
@@ -35,11 +43,23 @@ function e5Angle(){
   return inchOn()?12:20+62*(G.notch-5)/125;
 }
 // 速控的設定速度每 10 km/h 一擋（使用者 2026-12-31 指定）。E500 依上面報告 5 至 130 無段，只取整數。
-// EMU3000 另留 5 km/h，運安會兩次紀錄起步都先停在這裡。
+// EMU3000 另留 5 km/h，運安會兩次紀錄起步都先停在這裡。R200 依 C11301225 預設 5、25、35、45、60、75、100、110。
 function speedDetent(n){
   if(e5Speed())return Math.round(n);
+  if(r200Speed()){
+    if(n<=0)return 0;
+    let best=R200_SC[0],bd=Math.abs(n-best);
+    for(const v of R200_SC){const d=Math.abs(n-v);if(d<bd){bd=d;best=v}}
+    return best;
+  }
   if(speed30()&&n>2.5&&n<7.5)return 5;
   return Math.round(n/10)*10;
+}
+function r200Step(d){
+  const L=[0,...R200_SC],cur=Math.max(0,G.notch);
+  let idx=L.indexOf(cur);
+  if(idx<0){idx=0;for(let i=0;i<L.length;i++)if(L[i]<=cur)idx=i;}
+  return L[clamp(idx+Math.sign(d),0,L.length-1)];
 }
 function e5Step(d){
   const n=Math.max(0,G.notch);
@@ -92,12 +112,12 @@ function scUpd(){
   $('ctrl').classList.toggle('scLeft',['emu500','emu600','emu700','emu800','emu900','t1000','t2000'].includes(cab));
   if(!G)return;
   b.classList.toggle('on',G.scMode);
-  b.textContent=G.scMode?'速控':'牽引力';
+  b.textContent=G.scMode?'速控':throttleSteps(G.T)?'油門':'牽引力';
   b.setAttribute('aria-pressed',String(G.scMode));
   if(backupMode()){
     b.textContent=backupMode();b.title='請在 TCMS 操作模式切換';return;
   }
-  b.title=G.scMode?'切換至牽引力控制（C）':'切換至速度控制（C）';
+  b.title=G.scMode?'切換至'+(profile(G.T)[1]?'油門':'牽引力')+'控制（C）':'切換至速度控制（C）';
 }
 function scToggle(){
   if(!scOK())return;
@@ -146,6 +166,7 @@ function setNotch(n,speedZero=false){
 function scAdj(d){
   if(!scOK())return;
   if(speed30())return step30(d);
+  if(r200Speed()){const v=r200Step(d);return setNotch(v,v===0);}
   if(G.scMode&&!e5Speed())d=Math.sign(d)*10;
   const value=e5Speed()?e5Step(d):clamp(Math.max(0,G.notch)+d,0,NP(G.T));
   setNotch(value,G.scMode&&value===0);
@@ -157,6 +178,7 @@ function stepLever(d,fine=false){
     setNotch(n===-9?-b:Math.max(-b,n+d));
   }else if(speed30())step30(step*d);
   else if(!n&&d<0)setNotch(-1);
+  else if(r200Speed())setNotch(r200Step(d));
   else setNotch(e5Speed()?e5Step(step*d):Math.max(0,n+step*d));
 }
 function leverBuild(){

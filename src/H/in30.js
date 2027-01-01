@@ -560,7 +560,7 @@
    {
     const rs=a.rackSide||a.rack,re=(a.rack===1?1:-1)===s,left=re&&rs===s,X=fr?-.885:left?-s*(w+.56):s*(w+.40),y=F+(fr?a.family?1.41:1.46:1.365),fc=a.dark?rgb(0x39322e):white;
     for(const d of [-1,1]){B(X+d*.265,X+d*.241,y-.185,y+.185,z-s*.053,z-s*.064,fc);B(X-.265,X+.265,y+d*.185,y+d*.161,z-s*.053,z-s*.064,fc)}
-    pic(-s,(n+(s>0))%3,.482,.322,X,y,z-s*.0622);
+    pic(-s,(n+(s>0))%4,.482,.322,X,y,z-s*.0622);
    }
    tag(-s,sos,.135,.301,x,F+(fr?a.family?1.13:1.49:1.4),z-s*.055);
    {const rs=a.rackSide||a.rack,left=(a.rack===1?1:-1)===s&&rs===s;pic(-s,'s',.115,.1587,fr?-.95:left?s*(w+.099):x+s*.128,F+(fr?1.12:left?1.25:1.33),z-s*.0545)}

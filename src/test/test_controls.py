@@ -12,12 +12,12 @@ SWEEP = """()=>{
  for(const [key,T] of entries){
    init(T);
    const [speed,n,b]=F.profile(T);
-   if(key==='r200')check(!speed&&T.spec.includes('CCB-II')&&T.spec.includes('395／430'),key,T.spec);
+   if(key==='r200')check(speed===110&&n===8&&T.spec.includes('CCB-II')&&T.spec.includes('395／430'),key,T.spec);
    check(b===([ 'emu500','emu600','local','semi','puyuma','express'].includes(T.id)?7:8),key,'軔位');
    const ctl=()=>[...D.children].map(e=>[e.textContent,+e.dataset.n]);
    check(ctl().filter(c=>c[1]<0).length===b+1,key,'軔段數',ctl());
    check(!ctl().some(([n])=>/P[1-5]/.test(n)),key,'殘留舊段位');
-   check(n?D.children.length===n+b+2:!!D.querySelector('.range'),key,ctl());
+   check(n&&!speed?D.children.length===n+b+2:!!D.querySelector('.range'),key,ctl());
    F.setNotch(-b);F.stepLever(-1);
    check(g.notch===-b,key,'全常用');
    F.setNotch(-9);F.stepLever(1);check(g.notch===-b,key,'緊急鬆軔');
@@ -26,7 +26,7 @@ SWEEP = """()=>{
      window.dispatchEvent(new KeyboardEvent('keydown',{code,cancelable:true}));
      check(g.notch===want&&!g.scOn,key,code,want,g.notch,g.scOn);
    };
-   F.setNotch(n||10);
+   F.setNotch(n&&!speed?n:10);
    for(let i=1;i<=b;i++)press('Period',-i);
    press('Period',-b);press('Digit1',-9);press('Period',-9);
    for(let i=b;i>=0;i--)press('Comma',-i);
@@ -41,11 +41,15 @@ SWEEP = """()=>{
        F.stepLever(1);check(g.scTgt===5&&angle()===20,key,'最低速控');
        F.stepLever(-1);check(F.notchLabel(g.notch)==='INCH',key,'退至吋動');
        F.setNotch(140);check(g.scTgt===130&&angle()===82,key,'速控上限');
+     }else if(key==='r200'){
+       check(g.scOn&&g.scTgt===0,key,'R200 零速');
+       for(const want of [5,25,35,45,60,75,100,110]){F.stepLever(1);check(g.scTgt===want,key,'R200 預設速控',want,g.scTgt);}
      }else check(g.scOn&&g.scTgt===0&&F.notchLabel(0)!=='OFF',key,'零速');
      F.setNotch(0);check(!g.scOn&&F.notchLabel(0)==='OFF',key,'切斷');
-     const half=Math.round(speed/20)*10;F.setNotch(half);check(g.scMode&&g.scTgt===half&&F.handlePower()===half/speed,key,'半開');
+     const half=key==='r200'?60:Math.round(speed/20)*10;F.setNotch(half);check(g.scMode&&g.scTgt===half&&F.handlePower()===half/speed,key,'半開');
      F.scToggle();
      check(!g.scMode&&!g.notch&&!g.scOn,key,'切換跨接');
+     if(n)check(D.children.length===n+b+2,key,'切回油門段數',ctl());
    }else{
      F.scToggle();check(!g.scMode,key,'速控誤開');
    }

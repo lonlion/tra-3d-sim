@@ -170,6 +170,8 @@ function releaseTrain(r){
     if(IN8&&IN8.parent===car){car.remove(IN8);IN8=null}
     if(X3.active?.parent===car)X3.leave();
     if(IN9&&IN9.parent===car){car.remove(IN9);IN9=null}
+    // 貨車每輛獨立的車號／貨櫃貼字幾何（decal／ldecal）隨車釋放；車體與材質仍由 FRT 共用快取。
+    if(car.userData.freight)for(const m of car.children)if(m.name==='decal'||m.name==='ldecal')m.geometry.dispose();
     scene.remove(car);
   }
   // glowT 首次繪圖才加上光斑和第二層光暈。保留共用的 POOL 與 GLOW。
