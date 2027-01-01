@@ -21,7 +21,7 @@ def patch(h,r):
     h=splice(h,'function setNotch(n){','\n','')
     h=splice(h,'NOTCH_LBL.forEach(', "lever.addEventListener('pointerdown'", 'leverBuild();\n')
     h=splice(h,'function scOK(){', 'function updWxBtns()', '')
-    h=r(h,'scMode:false,scTgt:0','scMode:canSpeed(T),scTgt:0')
+    h=r(h,'scMode:false,scTgt:0','scMode:canSpeed(T)&&!profile(T)[1],scTgt:0')
     h=h.replace("G.notch>0?'P'+G.notch:G.notch===0?'運轉':G.notch===-9?'緊急':'常'+(-G.notch)","airLbl(G.notch)")
     h=h.replace("G.notch/5:0","handlePower():0").replace("clamp(G.notch,0,5)/5","handlePower()")
     h=h.replace("clamp(-G.notch/9,-1,1)","handleBrake()").replace("clamp(G.notch/8,-1,1)","handlePower()-handleBrake()")
@@ -105,8 +105,9 @@ def patch(h,r):
         j=h.index("\n",i)
         h=h[:i]+r(h[i:j],old,new)+h[j:]
     # R200 原說明把不同來源的牽引力和模擬用的 26L 寫成實車規格。
-    # C11202533、C11500415 與舊資料並列。沿用既有加速表、黏著和遊戲軔管模型。
-    h=r(h,'標稱起動牽引力 430 kN','起動牽引力 395／430 kN（來源相異）')
+    # 依臺鐵 C11202533、C11301225、C11300530：輪周 1,680 kW、起動 395 kN（外媒 430）／連續 343 kN、8 段油門／LCMS 速控。
+    h=r(h,'2,013 kW・標稱起動牽引力 430 kN・歐規五期排放',
+        '輪周 1,680 kW・起動牽引力 395／430 kN（臺鐵報告 395／連續 343，外媒 430）・8 段油門／LCMS 速控・歐規五期排放')
     h=r(h,"' t）・26L 空氣軔機・最高 '+Math.min(L.max,K.max)",
         "' t）・'+(lk==='r200'?'CCB-II（以簡化軔管模擬）':'26L 空氣軔機')+'・最高 '+Math.min(L.max,K.max)")
     h=r(h,"T.air?'26L 自動空氣軔機：BP＝制動管、AR＝副風缸",

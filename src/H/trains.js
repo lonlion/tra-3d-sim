@@ -138,11 +138,29 @@ function carOf(key,head,panto,opt_){const id=carTemplateKey(key,head,panto,opt_)
  const u=new THREE.Mesh(underGeo(base,L,panto,loco,nL>.45?nL*.9:0,both),UMAT);shell(u);g.userData.L=L;g.userData.key=key;tC[id]=g;return g.clone()}
 // 編組
 const SETS={emu500:['emu500',8,[1,5]],emu600:['emu600',8,[1,5]],emu700:['emu700',8,[2,5]],emu800:['emu800',8,[2,5]],emu800b:['emu800b',8,[2,5]],emu900:['emu900',10,[2,7]],emu3000r:['emu3000r',12,[2,9]],emu3000g:['emu3000g',12,[2,9]],emu3000b:['emu3000b',12,[2,9]],taroko:['taroko',8,[2,5]],puyuma:['puyuma',8,[2,5]],dr3100:['dr3100',9,[]],dr1000:['dr1000',3,[]],emu500s:['emu500',4,[1]],emu600s:['emu600',4,[1]]};
+// 貨物列車真實 3D 編組（依 docs/查證資料 運安會 7501 報告表 1.5-4／1.5-5、7503 摘掛表與 freight*.js 24 型模型）
+const FRT_PLAN={
+  cement:n=>[['P35CH2800',Math.ceil(n/2)],['P35CH2100',Math.floor(n/2)]],
+  lime:n=>[['P35BH2000',Math.ceil(n*.45),{load:'stone'}],['P35BH2100',Math.floor(n*.2),{load:'stone'}],['P35BH2200',n-Math.ceil(n*.45)-Math.floor(n*.2),{load:'stone'}]],
+  limew:n=>[['P35BH1400',Math.ceil(n*.7),{load:'stone'}],['P35AH1000',n-Math.ceil(n*.7),{load:'clay'}]],
+  cont:n=>{const m=Math.max(1,n-1),S=[],P=[['35F1000','c20x2'],['35F1000','c40'],['35F2000','half'],['50F200','c40'],['50F400','c20x2'],['35F1000','c20'],['50F200','half']];for(let i=0;i<m;i++){const[t,ld]=P[i%P.length];S.push([t,1,{load:ld}])}if(n>1)S.push(['3CK1500',1]);return S},
+  ballast:n=>{const m=Math.max(1,n-1),S=[],P=[['35B1300','gravel'],['35B10000','gravel'],['30BH1000','stone']];for(let i=0;i<m;i++){const[t,ld]=P[i%P.length];S.push([t,1,{load:ld}])}if(n>1)S.push(['3CK1500',1]);return S},
+  mil:n=>{const m=Math.max(1,n-1),S=[];for(let i=0;i<m;i++)S.push([i%3?'P35F30000':'P50F300',1]);if(n>1)S.push(['3CK2000',1]);return S},
+  ess:n=>{const S=[];for(let i=0;i<n;i++)S.push([i%2?'35F2000':'35F1000',1,{load:i%2?'half':'c20x2'}]);return S},
+  grain:n=>{const S=[];for(let i=0;i<n;i++)S.push([i%3?'35C24000':'35C25000',1]);return S},
+  frt:n=>{const m=Math.max(1,n-1),S=[],P=[['P35CH2800',''],['30BH1000','stone'],['30G2000','gravel'],['35F1000','c20x2'],['35C23000',''],['35C24000',''],['35B1300','gravel'],['35B10000','gravel'],['35C25000',''],['30BH1000','stone']];for(let i=0;i<m;i++){const[t,ld]=P[i%P.length];S.push([t,1,ld?{load:ld}:{}])}if(n>1)S.push(['3CK1500',1]);return S}
+};
+function freightCars(kind,n){
+  const spec=(FRT_PLAN[kind]||FRT_PLAN.frt)(Math.max(1,n||18));
+  let sd=(kind.length*131+n*17)||1;
+  const rng=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  return FRT.train(spec,{rng}).cars;
+}
 function trainOf(type,opt={}){const L=[];let k=type;if(type=='pp'||type=='pp500'){const l=type=='pp'?'e1000':'e500';L.push(carOf(l,1,1));for(let i=0;i<12;i++)L.push(carOf('ppc',0,0));L.push(carOf(l,1,1))}
- else if(type=='chukuang'||type=='chukuangge'){L.push(carOf(type=='chukuang'?'e500':'ge',1,1));for(let i=0;i<9;i++)L.push(carOf('ck',0,0,i==8?'tail':''))}
- else if(type=='freight'){const l={e500:'e500',ge:'ge',r200:'r200'}[opt.loco]||'emd';L.push(carOf(l,1,l!='emd'&&l!='r200'));for(let i=0;i<(opt.n||12);i++)L.push(carOf(opt.kind=='frt'||opt.kind=='grain'?'box':'flat',0,opt.kind=='mil'?1:0))}
+ else if(type=='chukuang'||type=='chukuangge'){const l=type=='chukuang'?'e500':'ge',sv=opt.svc!=null?String(opt.svc):'';if(sv&&typeof FRT!=='undefined'&&window.R3BAG?.車次?.[sv]){const r=FRT.consist(window.R3BAG,sv,name=>name=='loco'?carOf(l,1,1):carOf('ck',0,0,name=='tail'?'tail':''));return{...r,type}}L.push(carOf(l,1,1));for(let i=0;i<9;i++)L.push(carOf('ck',0,0,i==8?'tail':''))}
+ else if(type=='freight'){const l={e500:'e500',ge:'ge',r200:'r200'}[opt.loco]||'emd';L.push(carOf(l,1,l!='emd'&&l!='r200'));if(typeof FRT!=='undefined')L.push(...freightCars(opt.kind||'frt',opt.n||18));else for(let i=0;i<(opt.n||12);i++)L.push(carOf(opt.kind=='frt'||opt.kind=='grain'?'box':'flat',0,opt.kind=='mil'?1:0))}
  else{const S=SETS[k]||SETS.emu800,n=opt.n||S[1];const m3=k=='dr3100'&&n%3==0;for(let i=0;i<n;i++)L.push(carOf(S[0],i==0||i==n-1||m3&&i%3!=1?1:0,S[2].includes(i)?1:0))}
- let d=0;L.forEach((c,i)=>{const l=c.userData.L||tLen(c);c.userData={key:c.userData.key,L:l,d:d+l/2,flip:(i==L.length-1||type=='dr3100'&&L.length%3==0&&i%3==2)&&i>0&&!LOCO.has(k)&&type!='chukuang'&&type!='chukuangge'&&type!='freight'};d+=l+.55});return{cars:L,len:d-.55,type}}
+ let d=0;L.forEach((c,i)=>{const l=c.userData.L||tLen(c);Object.assign(c.userData,{key:c.userData.key,L:l,d:d+l/2,flip:(i==L.length-1||type=='dr3100'&&L.length%3==0&&i%3==2)&&i>0&&!LOCO.has(k)&&type!='chukuang'&&type!='chukuangge'&&type!='freight'});d+=l+.55});return{cars:L,len:d-.55,type}}
 const tLen=c=>c.userData.L||20;
 
 const HLP={emu500:[.82,1.82],emu600:[.82,1.82],emu700:[.65,2.07],dr3100:[.92,3.41],e1000:[.68,1.34],emu800:[.36,2.2],emu800b:[.36,2.2],puyuma:[.84,2.24],ge:[1.08,1.75],emd:[.06,3.4],r200:[1.15,1.67],emu900:[.92,1.98],taroko:[.86,2.3],e500:[1.02,1.95],emu3000:[.86,2.12]};

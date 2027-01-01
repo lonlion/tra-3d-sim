@@ -416,7 +416,7 @@ function ttClip(){
 }
 const seg3=r=>r[5].split(';').some(p=>LN3.has(p.split(':')[0]));
 function r3Self(){const T=G.T,id=T.comp||T.id;if(id==='semi'){const v=G.cfg&&G.cfg.svc,q=v&&TT.find(x=>x[0]===String(v));return {key:'emu900'+(!q||q[1]==='區間快'?'|k':'')};}if(T.freight){const c=G.cfg;return {key:'freight|'+(c.floco||'')+(c.fkind||''),loco:c.floco,kind:c.fkind,n:T.nCars};}
-  const m={local:e8Sel(),semi:'emu900',express:'emu3000'+e3Col(e3Mine()),pp:'pp',pp500:'pp500'};if(id==='chukuang')return {key:T.ge?'chukuangge':'chukuang'};return {key:m[id]||id};}
+  const m={local:e8Sel(),semi:'emu900',express:'emu3000'+e3Col(e3Mine()),pp:'pp',pp500:'pp500'};if(id==='chukuang'){const base=T.ge?'chukuangge':'chukuang',sv=G.cfg&&G.cfg.svc?String(G.cfg.svc):'';return window.R3BAG?.車次?.[sv]?{key:base+'|'+sv,svc:sv}:{key:base};}return {key:m[id]||id};}
 // 號誌：該綠就綠。進側線（過轉轍器）→雙黃；終點站前方沒路→黃＋出發紅；待避中等後車通過→出發紅
 // 217 次 1:04:28，逆行在校舍路前的宜蘭進站號誌顯示注意。通過車沿用進路。
 function yilanStop(nx){return R3.k==='S'&&nx?.st.n==='宜蘭'&&!G.T.freight}
@@ -461,6 +461,7 @@ function draw3D(vw,vh,tod,cloudK){const T=r3T(),o={vw,vh,foc:FOC*.8,hz:HZ,camX,c
     if(o.ext>=5)o.in8=e8In();if(o.self&&o.self.key.startsWith('emu800'))o.self.l8=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),{set:e8Mine(),dr:e8Dr(),op:doorOp()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu800/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l8=Object.assign({},m?e8Info(m[0]):{},{set:e8Oth(m&&m[0],a.ty)});}
     if(/^emu900/.test(r3Self().key))e9Mine();if(o.self&&/^emu900/.test(o.self.key))o.self.l9=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),G.cfg.svc?{}:{kq:1}/* 沒選車次＝區間快車 EMU900 */,{set:e9Mine(),dr:e8Dr(),op:doorOp()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu900/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l9=Object.assign({},m?e8Info(m[0]):{},{set:e9Oth(m&&m[0])});}
     if(o.self&&/^emu3000/.test(o.self.key))o.self.l3=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),{set:300+e3Mine(),dr:e3Dr(),open:e3Open(),lower:e3Lower()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu3000/.test(a.ty)){const m=String(b.no||'').match(/\d+/),q=m?e3Oth(m[0]):43;a.l3=Object.assign({},m?e8Info(m[0]):{},{set:300+(e3Col(q)===a.ty[7]?q:{r:6,g:27,b:43}[a.ty[7]||'b'])});}
+    for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^chukuang/.test(a.ty)){const m=String(b.no||'').match(/\d+/);if(m&&window.R3BAG?.車次?.[m[0]])a.svc=m[0];}
     o.khs=!!G.kh;o.khu=khU();o.khl=khLt();o.sidings=G.sidings.filter(g=>!g.kh).map(g=>({key:g.p,T:M.p2t(g.p-42),a:g.a,n:g.nm||sideK((STOPS.find(s=>s.pos===g.p)||{}).n)}));
     o.wipe=G.wipP;o.wipeTime=wiperPhase();o.rain=FL[segOfZ(G.pos)]&F_TUN?0:G.rain;o.rainB=G.rainBase;o.drops=DROPS;o.film=GF;{const c=covAt();o.cov=o.ext?0:(c[0]+c[1]*2+c[2])/4;}o.v=G.v*(G.dir<0?-1:1);
     o.obs=G.xev.filter(e=>e.sp&&!e.sp.gone).map(e=>({T:M.p2t(e.z),x:e.sp.x,c:e.sp.c||e.sp.col||'#c3c8cd'}));o.alarm=G.xev.filter(e=>e.st==='alarm'||e.st==='stopped').map(e=>e.z);
