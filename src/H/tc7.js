@@ -94,10 +94,10 @@
   {const p=pow(),r=reg();if(p>.005)tcRect(573.5,193,45.5*p,17,GN);if(r>.005)tcRect(572-45*r,193,45*r,17,PK)}tcLine([[572.5,192],[572.5,211]],WT,1.6);
   nx('MC BV',552,228,15.5,WT);
   // MC 下面的數字是速控設定的速度（模擬機行駛中那張是 105），條的滿格 120；牽引位時是百分比
-  const mc=G.notch>0?(G.scMode?G.scTgt/SC7.max:G.notch/5):0,bn=G.notch===-9||G.ebOn?8:G.notch<0?Math.min(7,-G.notch):0;
+  const mc=G.notch>0?clamp(G.scMode?G.scTgt/NP(G.T):handlePower(),0,1):0,bn=G.notch===-9||G.ebOn?8:G.notch<0?Math.min(7,-G.notch):0;
   for(const[x,f]of[[530,mc],[553,bn/8]]){box(x,240,21.5,130,null,WT,1.2);if(f>0)tcRect(x+1.5,368.5-127*f,18.5,127*f,PK)}
   tcLine([[580.5,242],[580.5,370]],WT,1.3);for(let i=0;i<9;i++){const y=370-16*i;tcLine([[580.5,y],[590,y]],WT,1.3);nx(i<8?i:'EB',598,y+.5,12.5,WT,'left')}
-  nx(G.notch>0?Math.round(G.scMode?G.scTgt:G.notch*20):0,537,386.5,14.5);nx(bn===8?'EB':bn,564,386.5,14.5);
+  nx(G.notch>0?Math.round(G.scMode?G.scTgt:G.notch):0,537,386.5,14.5);nx(bn===8?'EB':bn,564,386.5,14.5);
   foot(S)
  }
 
