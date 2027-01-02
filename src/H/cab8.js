@@ -26,7 +26,7 @@ for(const k of['dsp8','led8','tt8'])C3W[k]=(g,w,h)=>{const o=ctx;ctx=g;try{C3S[k
 // ----- 列車防護無線電：按紅色防護按鈕發報，再按一次解除。燈、警示音、訊息；附近列車跟著減速還沒做（待辦） -----
 // 操作：點駕駛室裡那台米黃色機器、右下「防護」鍵，或鍵盤 P
 const PRS8={n:0,b:''};
-const prsOK=()=>!!G&&R3.on&&/^emu(?:[89]00|3000)/.test(r3Self().key)&&!G.resultShown;// EMU800、EMU900、EMU3000 共用；外觀各畫各的
+const prsOK=()=>!!G&&R3.on&&/^emu(?:[789]00|3000)/.test(r3Self().key)&&!G.resultShown;// EMU800、EMU900、EMU3000 共用；外觀各畫各的
 function prsToggle(){if(!prsOK()||G.paused)return;G.prs=G.prs||{on:false,n:0};G.prs.on=!G.prs.on;PRS8.n=0;sfx('click');if(G.prs.on){G.prs.n++;msg('防護無線電發報中','警示約 2 公里內的列車；再按一次解除','#ff6b6b',6);}else msg('防護無線電已解除','','#9be7a1',3);prsUI();}
 function prsUI(){const b=document.getElementById('bPrs');if(!b)return;const s=prsOK()?(G.prs&&G.prs.on?'2':'1'):'0';if(s===PRS8.b)return;PRS8.b=s;b.style.display=s==='0'?'none':'';for(const q of b.parentNode.children)q.style.fontSize=s==='0'?'':'11px';for(const q of b.parentNode.children)q.style.padding=s==='0'?'':'0 1px';document.getElementById('bWip').style.flex=s==='0'?'':'1.4';b.classList.toggle('on',s==='2');b.textContent=s==='2'?'防護 ●':'防護';}
 // 警示音：防護無線電發報和梅花燈告警是同一套系統，聲音一樣（使用者 2026-12-30）。連續短嗶聲；兩邊同時響也只響一份

@@ -176,7 +176,7 @@ const sgUse=(R,s)=>R.A[0].z>=s.z1-40&&R.A[R.A.length-1].z<=s.z0+40&&
   (!s.lb||R.A.some(a=>a.s&&a.st?.n==='林邊'));
 const sgDone=(R,s)=>{const q=rtAt(R,G.clock);return !q||q[0]+R.len<=s.ze;};
 // 我照時刻表什麼時候到 z（停靠站用表定，中間照里程內插）
-function sgSched(z){let a=null,b=null;for(const e of G.sched){if(e.st.dep)continue;const t0=e.arr??e.dep,t1=e.dep??e.arr;if(e.st.pos<=z)a=[e.st.pos,t1];else if(!b){b=[e.st.pos,t0];}}if(!a)return b?b[1]:G.clock;if(!b)return a[1]+(z-a[0])/20;return a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0]);}
+function sgSched(z){let a=null,b=null;for(const e of ptEv()){if(e.st.dep)continue;const t0=e.arr??e.dep,t1=e.dep??e.arr;if(e.st.pos<=z)a=[e.st.pos,t1];else if(!b){b=[e.st.pos,t0];}}if(!a)return b?b[1]:G.clock;if(!b)return a[1]+(z-a[0])/20;return a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0]);}
 function sgStep(h){
   // 入庫及出庫沿獨立路徑行駛。客運終點清車時也不申請下一段正線進路。
   if(G.shunt&&G.dep?.o?.key!=='czout'||depOn()||G.dep?.i&&G.doors&&G.atIdx===G.dep.i.gi){G.sg=null;return}
