@@ -1,6 +1,6 @@
 // ===== 主選單：模式 → 路線 → 列車 → 出發 =====
 {const M=$('menu'),TT_={home:'',line:'選路線',train:'選列車',go:'出發準備',set:'設定',help:'操作說明',src:'資料來源',log:'運轉紀錄'};let mode='svc',fil='全部',ret='home',Lcache={};
-const COL={對號:'#d8432b',區間快:'#1f9a55',區間:'#2a6fc9',貨物:'#6d5a45'},FN={對號:'自強・莒光',區間快:'區間快',區間:'區間車',貨物:'貨物'},LC={north:'#186b7d',sea:'#127db6',cheng:'#745193',south:'#2a6fc9',southlink:'#0f9aa8',taitung:'#1f9a55',suao:'#b0762a'};
+const COL={對號:'#d8432b',區間快:'#1f9a55',區間:'#2a6fc9',迴送:'#7b5ea7',貨物:'#6d5a45'},FN={對號:'自強・莒光',區間快:'區間快',區間:'區間車',迴送:'客迴',貨物:'貨物'},LC={north:'#186b7d',sea:'#127db6',cheng:'#745193',south:'#2a6fc9',southlink:'#0f9aa8',taitung:'#1f9a55',suao:'#b0762a'};
 const STR={north:['基隆','臺北','桃園','新竹','苗栗','臺中','彰化'],sea:['基隆','臺北','竹南','通霄','大甲','沙鹿','彰化'],cheng:['追分','成功'],south:['彰化','斗六','嘉義','臺南','高雄','屏東','枋寮'],southlink:['枋寮','大武','金崙','知本','臺東'],taitung:['臺東','玉里','花蓮','宜蘭','八堵','臺北','南樹林'],suao:['蘇澳','宜蘭','瑞芳','臺北','南樹林']};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),im=k=>window.UIP&&UIP[k]?'url('+UIP[k]+')':'';
 const NM=L=>L.name.split('｜')[0].replace(/（.*/,'');

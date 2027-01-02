@@ -55,9 +55,9 @@ let L8k='';function light8(n,wm=1){const k=n+','+wm+','+LM8.size;if(k===L8k)retu
 // ===== 優先席貼紙：使用者 2026-12-29 給的正式圖樣（公告附件三，n15c；「現在都統一這個了」），自己照樣子描座標重畫 =====
 // 藍底 2,109,181、寬高約 2：1、圓角；白字「優先席 Priority Seat」；白框裡 5 個藍色坐姿人形：手杖、孕婦、拐杖、抱小孩、胸前愛心加十字。EMU800、EMU500 同一張
 const PRW=727,PRH=363;
-function priS8(c,x,y,w,h){const B='rgb(2,109,181)',W='#fff';c.save();c.translate(x,y);c.scale(w/PRW,h/PRH);const R=(x,y,a,b,f,r=0)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,a,b,r);c.fill()};
+function priS8(c,x,y,w,h,head){const B='rgb(2,109,181)',W='#fff';c.save();c.translate(x,y);c.scale(w/PRW,h/PRH);const R=(x,y,a,b,f,r=0)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,a,b,r);c.fill()};
  R(0,0,PRW,PRH,B,20);R(20,137,687,208,W);
- c.fillStyle=W;c.textBaseline='middle';c.textAlign='left';c.font='700 77px '+LCF8;c.fillText('優先席',55,72,230);c.font='600 57px "Segoe UI","Noto Sans","Open Sans","Helvetica Neue",Arial,sans-serif';c.fillText('Priority Seat',320,80,353);
+ c.fillStyle=W;if(head)head(c);else{c.textBaseline='middle';c.textAlign='left';c.font='700 77px '+LCF8;c.fillText('優先席',55,72,230);c.font='600 57px "Segoe UI","Noto Sans","Open Sans","Helvetica Neue",Arial,sans-serif';c.fillText('Priority Seat',320,80,353)}
  c.translate(20,150);c.scale(1/3,1/3);c.fillStyle=B;c.strokeStyle=B;// 以下是照圖放大 3 倍量的座標
  const el=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()},P=(s,o=0)=>{c.save();c.translate(o,0);c.fill(new Path2D(s));c.restore()},L=(s,l)=>{c.lineWidth=l;c.lineCap='butt';c.lineJoin='round';c.stroke(new Path2D(s))};
  for(const x of[367,713,1134,1498,1874]){el(x,100,39);R(x-83,383,158,26,B)}

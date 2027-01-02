@@ -13,7 +13,7 @@ SWEEP = """()=>{
    init(T);
    const [speed,n,b]=F.profile(T);
    if(key==='r200')check(speed===110&&n===8&&T.spec.includes('CCB-II')&&T.spec.includes('395／430'),key,T.spec);
-   check(b===([ 'emu500','emu600','local','semi','puyuma','express'].includes(T.id)?7:8),key,'軔位');
+   check(b===([ 'emu500','emu600','emu700','local','semi','puyuma','express'].includes(T.id)?7:8),key,'軔位');
    const ctl=()=>[...D.children].map(e=>[e.textContent,+e.dataset.n]);
    check(ctl().filter(c=>c[1]<0).length===b+1,key,'軔段數',ctl());
    check(!ctl().some(([n])=>/P[1-5]/.test(n)),key,'殘留舊段位');

@@ -247,9 +247,9 @@ const linkStock=(()=>{
 
   // 已有對應車型的列車沿用本體。停放的車不加行車用的頭燈、尾燈與駕駛邏輯。
   function parked(f,key,j,n){
-    const car=parkedCar(key,j===0||j===n-1?1:0,0);
+    const car=key==='emu500'?X5.park(j,n):parkedCar(key,j===0||j===n-1?1:0,0);
     car.position.set(f.x,0,f.z);
-    car.rotation.y=f.yaw+(j===0?Math.PI:0);
+    car.rotation.y=f.yaw+((key==='emu500'?j%4<2:j===0)?Math.PI:0);
     car.updateMatrixWorld(true);
     add(car);
   }
@@ -816,7 +816,7 @@ const linkStock=(()=>{
   const yards={
     208:[
       [3,500417.5,28,12.54,'cement'],[3,500770.8,1,17,'ge'],
-      [3,500792.7,4,19.87,'emu900'],[3,500879.4,12,13.48,'gondola'],[30,500831.4,8,19.87,'emu500']
+      [3,500792.7,4,19.87,'emu900'],[3,500879.4,12,13.48,'gondola'],[30,500831.4,8,X5.length+X5.gap,'emu500']
     ],
     // 36:41.3 黃車後端留在分岔前。黑敞車與灰蓋車依可見區間估列長，確切輛數未確認。
     210:[],
@@ -840,7 +840,7 @@ const linkStock=(()=>{
     241:[
       [1,579553,1,13.8,'works'],[1,579655,2,13.8,'works'],[1,579770,1,17.6,'service'],
       [2,579874,7,12.48,'cement'],[1,580004.7,2,13.1,'gondola'],[1,580030.9,6,13.17,'low'],
-      [6,579820,8,19.87,'emu500']
+      [6,579820,8,X5.length+X5.gap,'emu500']
     ]
   };
   function* build(t){

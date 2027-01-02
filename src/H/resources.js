@@ -143,6 +143,8 @@ function releaseTile(t){
   // 從場景移除群組不會切斷子物件的 parent。
   t.g.clear();
   releaseYard(t);
+  if(t.has7){t.has7=0;X7.free(t)}
+  if(t.has5){t.has5=false;X5.free(t)}
   if(t.has9){t.has9=0;free900(t)}
   if(t.has3){t.has3=0;free3000(t)}
   releaseRegion(t);
@@ -165,8 +167,10 @@ function free3000(gone){
   X3.free?.();
 }
 function releaseTrain(r){
+  if(r.k7)X7.release(r);
   r.wipers?.geo.dispose();
   for(const car of r.cars){
+    if(IN5&&IN5.parent===car){car.remove(IN5);IN5=null}
     if(IN8&&IN8.parent===car){car.remove(IN8);IN8=null}
     if(X3.active?.parent===car)X3.leave();
     if(IN9&&IN9.parent===car){car.remove(IN9);IN9=null}
@@ -178,6 +182,7 @@ function releaseTrain(r){
   if(r.pool)r.pool.geometry.dispose();
   // EMU800 每列車自己的車號圖
   if(r.lt8)r.lt8.dispose();
+  if(r.label5)r.label5.map.dispose();
   // l9init 在頭尾燈清單建立後才掛上顯示器。EMU900 每列新建兩個材質，
   // 不能只回收貼圖。車號、門貼與 LED 的網格仍由同型車共用。
   for(const m of r.m9||[]){m.map.dispose();m.map=null;m.dispose()}

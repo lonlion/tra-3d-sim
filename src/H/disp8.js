@@ -66,8 +66,8 @@ const trn8=(c,x,y,k=1,nt=0)=>{for(let i=0;i<4;i++){const a=x+i*80*k;c.fillStyle=
 const LV8={v:[],n:0,cur:null},lcL8=()=>window.R3LCD||[];
 // 車內廣告和 3000 的清潔通報貼紙：一張大圖 t/ad.js，第一次進車內才載；載不到就維持空框。
 // A、B、C、D＝橫式，a、b＝直式，s＝貼紙。put：畫布上的框，載好之後補畫上去
-const R3AD=(()=>{const P={A:[0,0,768,480],B:[772,0,662,481],a:[0,484,480,699],b:[484,484,480,699],s:[968,484,448,620],C:[0,1188,720,480],D:[720,1188,720,480]},W=1440,H=1668;let m=null,im=null,L=[];
- const pick=(k,w,h)=>{const q=w/h,t=typeof k=='string'?k:(q>1.12?'ABCD'[k%4]:'ab'[k&1]);let[x,y,a,b]=P[t];if(t!='s'&&a/b<q/1.15)b=a/q;return[x+1,y+1,a-2,b-2]};
+const R3AD=(()=>{const P={A:[0,0,768,480],B:[772,0,662,481],a:[0,484,480,699],b:[484,484,480,699],s:[968,484,448,620],C:[0,1188,720,480],D:[720,1188,720,480],c:[0,1672,480,696],d:[484,1672,480,696]},W=1440,H=2368;let m=null,im=null,L=[];
+ const pick=(k,w,h)=>{const q=w/h,t=typeof k=='string'?k:(q>1.12?'ABCD'[k%4]:'abcd'[k%4]);let[x,y,a,b]=P[t];if(t!='s'&&a/b<q/1.15)b=a/q;return[x+1,y+1,a-2,b-2]};
  const draw=e=>{const[c,x,y,w,h,k]=e;c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingQuality='high';c.drawImage(im,...pick(k,w,h),x,y,w,h);c.restore()};
  const load=()=>{if(m)return m;m=new THREE.MeshBasicMaterial({visible:false,color:0xf2f2f2});const s=document.createElement('script');s.src='t/ad.js';document.head.appendChild(s);return m};
  window.R3ADV=b=>{const i=new Image;i.onload=()=>{im=i;const t=new THREE.Texture(i);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;m.map=t;m.visible=true;m.needsUpdate=true;
